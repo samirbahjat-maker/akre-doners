@@ -21,4 +21,19 @@ class UserController extends Controller
   public function userprofile(){
     return view('users.usersprofile');
   }
+  public function posts(){
+    return view('users.showposts');
+  }
+  public function forgetpass(){
+    return view('users.forgot-password');
+  }
+  public function avusers(){
+    return view('users.availableusers');
+  }
+  public function contact(){
+    return view('users.contact');
+  }
+  public function home(){
+    return view('welcome');
+  }
 }

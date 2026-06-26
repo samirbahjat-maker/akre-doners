@@ -25,8 +25,8 @@ class Newusers extends Component
         $this->dispatch(
                         'alert',
                         type: 'Success',
-                        title: 'Actived!',
-                        text: 'User Actived successfully!',
+                        title: __('word.actived'),
+                        text: __('word.user_actived_successfully_2'),
                         icon: 'success',
                         postion: 'center',
                         timer: 3000

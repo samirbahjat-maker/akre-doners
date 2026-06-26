@@ -40,8 +40,8 @@ class Allrequest extends Component
                 $this->dispatch(
                     'alert',
                     type: 'Error',
-                    title: 'Error!',
-                    text: 'Unknown blood type!',
+                    title: __('word.error_4'),
+                    text: __('word.unknown_blood_type'),
                     icon: 'Error',
                     postion: 'center',
                     timer: 3000
@@ -57,8 +57,8 @@ class Allrequest extends Component
                 $this->dispatch(
                     'alert',
                     type: 'Error',
-                    title: 'Error!',
-                    text: 'Dont Have Matched Blood Type',
+                    title: __('word.error_4'),
+                    text: __('word.dont_have_matched_blood_type'),
                     icon: 'error',
                     postion: 'center',
                     timer: 3000
@@ -109,8 +109,8 @@ class Allrequest extends Component
                 $this->dispatch(
                     'alert',
                     type: 'Success',
-                    title: 'Accepted!',
-                    text: 'Request accepted successfully!',
+                    title: __('word.accepted_2'),
+                    text: __('word.request_accepted_successfully'),
                     icon: 'success',
                     postion: 'center',
                     timer: 3000
@@ -119,7 +119,7 @@ class Allrequest extends Component
                 $this->dispatch(
                     'alert',
                     type: 'Error',
-                    title: 'Error!',
+                    title: __('word.error_4'),
                     text: $ex->getMessage(),
                     icon: 'Error',
                     postion: 'center',
@@ -132,8 +132,8 @@ class Allrequest extends Component
             $this->dispatch(
                 'alert',
                 type: 'Error',
-                title: 'Error!',
-                text: 'Accepted Request Fail!',
+                title: __('word.error_4'),
+                text: __('word.accepted_request_fail'),
                 icon: 'Error',
                 postion: 'center',
                 timer: 3000
@@ -150,8 +150,8 @@ class Allrequest extends Component
             $this->dispatch(
                 'alert',
                 type: 'Success',
-                title: 'Denied!',
-                text: 'Request denied successfully!',
+                title: __('word.denied_2'),
+                text: __('word.request_denied_successfully'),
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -162,8 +162,8 @@ class Allrequest extends Component
             $this->dispatch(
                 'alert',
                 type: 'Error',
-                title: 'Error!',
-                text: 'Denied Request Fail!',
+                title: __('word.error_4'),
+                text: __('word.denied_request_fail'),
                 icon: 'Error',
                 postion: 'center',
                 timer: 3000
@@ -181,8 +181,8 @@ class Allrequest extends Component
             $this->dispatch(
                 'alert',
                 type: 'Success',
-                title: 'Fulfilled!',
-                text: 'Request fulfilled successfully!',
+                title: __('word.fulfilled_2'),
+                text: __('word.request_fulfilled_successfully'),
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -193,8 +193,8 @@ class Allrequest extends Component
             $this->dispatch(
                 'alert',
                 type: 'Error',
-                title: 'Error!',
-                text: 'Fulfilled Request Fail!',
+                title: __('word.error_4'),
+                text: __('word.fulfilled_request_fail'),
                 icon: 'Error',
                 postion: 'center',
                 timer: 3000

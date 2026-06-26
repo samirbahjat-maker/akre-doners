@@ -5,21 +5,11 @@
 
   <main class="app-main"  >
         <!--begin::App Content Header-->
-        <div class="app-content-header">
-          <!--begin::Container-->
-          <div class="container-fluid">
-           <div class="container py-5 d-block justify-content-center align-item-center">
- 
+       
        
             <livewire:users.login/>
 
-            </div>
-            </div>
-            <!--end::Row-->
-          </div>
-          <!--end::Container-->
-        </div>
-        
+           
       
 </main>
 @endsection

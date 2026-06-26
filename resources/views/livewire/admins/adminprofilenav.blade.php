@@ -12,7 +12,7 @@
             <li class="nav-item dropdown user-menu">
                 <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
 
-                    <img src="{{ asset($adminimage) }}" class="user-image rounded-circle shadow" alt="User Image" />
+                    <img src="{{ asset($adminimage) }}" class="user-image rounded-circle shadow" alt="{{ __('word.user_image') }}" />
                     <span class="d-none d-md-inline">{{ $admin->name }}</span>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
@@ -21,7 +21,7 @@
                         class="user-header @if (auth('admin')->user()->role === 'staff') text-bg-warning 
     @elseif(auth('admin')->user()->role === 'hospital_admin') text-bg-primary 
     @elseif(auth('admin')->user()->role === 'superadmin') text-bg-danger @endif">
-                        <img src="{{ asset($adminimage) }}" class="rounded-circle shadow" alt="admin Image" />
+                        <img src="{{ asset($adminimage) }}" class="rounded-circle shadow" alt="{{ __('word.admin_image_2') }}" />
                         <p>
                             {{ $admin->name }} - @lang('word.' . $admin->role)
                             <small>@lang('word.member_since')

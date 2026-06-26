@@ -6,7 +6,7 @@
         <!--begin::App Content Header-->
         <div class="app-content-header">
          
-                    
+                    <livewire:admins.isradyusersfordashbord></livewire:admins.isradyusersfordashbord>
                     <livewire:admins.bloodcont></livewire:admins.bloodcont>
                     <livewire:admins.bloodchart></livewire:admins.bloodchart>
                     

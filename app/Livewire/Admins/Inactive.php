@@ -49,8 +49,8 @@ class Inactive extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'User Banned successfully!',
+            title: __('word.success_3'),
+            text: __('word.user_banned_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000
@@ -66,8 +66,8 @@ class Inactive extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'User actived successfully!',
+            title: __('word.success_3'),
+            text: __('word.user_actived_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000

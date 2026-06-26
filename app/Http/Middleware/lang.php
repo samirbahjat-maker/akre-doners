@@ -5,19 +5,26 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Carbon\Carbon;
 
 class lang
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        if(isset($_COOKIE['lang'])){
-            app()->setLocale($_COOKIE['lang']);
+        if (isset($_COOKIE['lang'])) {
+            $locale = $_COOKIE['lang'];
+            app()->setLocale($locale);
+
+            $carbonLocale = match($locale) {
+                'ar'  => 'ar',
+                'ku'  => 'ckb',
+                'ckb' => 'ckb', 
+                default => 'en',
+            };
+
+            Carbon::setLocale($carbonLocale);
         }
+
         return $next($request);
     }
 }

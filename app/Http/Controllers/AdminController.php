@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Hospital;
+
 use App\Models\Recipient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,23 +79,65 @@ class AdminController extends Controller
     {
         return view('admins.reports');
     }
-     public function posts()
+    public function posts()
     {
         return view('admins.posts');
     }
-    public function addnewuser(){
+    public function addnewuser()
+    {
         return view('admins.addnewuser');
     }
-    public function exunits() {
+    public function exunits()
+    {
         return view('admins.exunits');
     }
-    public function addnewadmin() {
+    public function addnewadmin()
+    {
         return view('admins.addnewadmin');
     }
-    public function allpost() {
+    public function allpost()
+    {
         return view('admins.allposts');
     }
-    
+    public function hospitals()
+    {
+        return view('admins.hospitals');
+    }
+    public function allhospitals()
+    {
+        return view('admins.allhospital');
+    }
+    public function isreadyusers()
+    {
+        return view('admins.isreadyusers');
+    }
+    public function handoverblood()
+    {
+        return view('admins.handoverblood');
+    }
+    public function contactmasseges()
+    {
+        return view('admins.contact');
+    }
+    public function settings()
+    {
+        return view('admins.settings');
+    }
+  
+
+    // notification
+    public function donorResponses()
+    {
+        $notifications = auth()->user()->notifications()
+            ->where('type', \App\Notifications\AdminResponseNotification::class)
+            ->latest()
+            ->get();
+
+        return view('admin.donor-responses', [
+            'accepted' => $notifications->filter(fn($n) => $n->data['answer'] === 'yes'),
+            'declined' => $notifications->filter(fn($n) => $n->data['answer'] === 'no'),
+        ]);
+    }
     // parameters
     public function recipients($id)
     {
@@ -111,6 +155,8 @@ class AdminController extends Controller
             'recipient' => $recipient
         ]);
     }
+
+
     // end parametars
 
 }

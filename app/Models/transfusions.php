@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class transfusions extends Model
+class Transfusions extends Model
 {
     protected $guarded = [];
 }

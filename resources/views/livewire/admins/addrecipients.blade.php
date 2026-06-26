@@ -1,5 +1,5 @@
 <div>
-    <!-- Grid of Blood Type Cards -->
+    <!-- Grid of @lang('word.blood_type') Cards -->
     <div class="container mt-4">
         <div class="row g-3">
             <!-- Example Card -->
@@ -107,22 +107,22 @@
                         <div class="mb-3">
                             <label for="FullName" class="form-label">@lang('word.hospital')</label>
                             <select class="form-select" wire:model="hospital" name="" id="FullName">
-                                    <option value="">Choose hospital</option>
+                                    <option value="">@lang('word.choose_hospital')</option>
 
                                 @foreach ($hospitals as $hp)
-                                    <option value="{{ $hp->id }}">{{ $hp->name }}</option>
+                                    <option value="{{ $hp->id }}"> @lang('word.'.$hp->name) </option>
                                 @endforeach
                                 
                             </select>
                           
                         </div>
                         <div class="mb-3">
-                            <label for="FullName" class="form-label">Requst type</label>
+                            <label for="FullName" class="form-label">@lang('word.requst_type')</label>
                             <select class="form-select" wire:model="r_type" name="" id="FullName">
-                                    <option value="">Choose </option>
+                                    <option value="">@lang('word.choose') </option>
 
                                 @foreach ($r_types as $rt)
-                                    <option value="{{ $rt }}">{{ $rt }}</option>
+                                    <option value="{{ $rt }}"> @lang('word.'.$rt) </option>
                                 @endforeach
                                 
                             </select>

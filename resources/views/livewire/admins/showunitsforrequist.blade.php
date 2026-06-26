@@ -5,7 +5,7 @@
         <!--begin::Latest Order Widget-->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">Avelable Units</h3>
+                <h3 class="card-title">@lang('word.avelable_units')</h3>
                 <div class="card-tools">
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i data-lte-icon="expand" class="bi bi-plus-lg"></i>

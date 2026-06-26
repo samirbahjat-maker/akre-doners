@@ -239,8 +239,8 @@
     {{-- Page Header --}}
     <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold">All Posts</h4>
-            <small class="text-muted">{{ $posts->total() }} post{{ $posts->total() !== 1 ? 's' : '' }} total</small>
+            <h4 class="mb-0 fw-bold">@lang('word.all_posts_2')</h4>
+            <small class="text-muted">@lang('word.total') @lang('word.posts') : {{ $posts->total() }}</small>
         </div>
         <div class="search-bar">
             <div class="input-group">
@@ -248,7 +248,7 @@
                     <i class="bi bi-search"></i>
                 </span>
                 <input type="text" wire:model.live.debounce.300ms="search" class="form-control"
-                    placeholder="Search posts…">
+                    placeholder="{{ __('word.search_posts') }}">
             </div>
         </div>
     </div>
@@ -319,10 +319,10 @@
     @else
         <div class="text-center py-5 text-muted">
             <div style="font-size:48px;">📭</div>
-            <h5 class="mt-3">No posts found</h5>
+            <h5 class="mt-3">@lang('word.no_posts_found')</h5>
             @if ($search)
-                <p>No results for "<strong>{{ $search }}</strong>"</p>
-                <button wire:click="$set('search','')" class="btn btn-outline-secondary btn-sm">Clear search</button>
+                <p>@lang('word.no_results_for')<strong>{{ $search }}</strong>"</p>
+                <button wire:click="$set('search','')" class="btn btn-outline-secondary btn-sm">@lang('word.clear_search')</button>
             @endif
         </div>
     @endif
@@ -334,7 +334,7 @@
 
                 {{-- Modal header --}}
                 <div class="preview-header">
-                    <span class="fw-bold fs-6">Post Preview</span>
+                    <span class="fw-bold fs-6">@lang('word.post_preview')</span>
                     <button class="preview-close" wire:click="closePreview">✕</button>
                 </div>
 
@@ -380,13 +380,13 @@
 
                 {{-- Stats --}}
                 <div class="preview-stats">
-                    <div class="preview-stat">👍 {{ $previewPost->reactions->where('type', 'like')->count() }} Likes
+                    <div class="preview-stat">👍 {{ $previewPost->reactions->where('type', 'like')->count() }} @lang('word.likes')
                     </div>
-                    <div class="preview-stat">👎 {{ $previewPost->reactions->where('type', 'hate')->count() }} Dislikes
+                    <div class="preview-stat">👎 {{ $previewPost->reactions->where('type', 'hate')->count() }} @lang('word.dislikes')
                     </div>
-                    <div class="preview-stat">❤️ {{ $previewPost->reactions->where('type', 'love')->count() }} Loves
+                    <div class="preview-stat">❤️ {{ $previewPost->reactions->where('type', 'love')->count() }} @lang('word.loves')
                     </div>
-                    <div class="preview-stat">💬 {{ $previewPost->comments->count() }} Comments</div>
+                    <div class="preview-stat">💬 {{ $previewPost->comments->count() }} @lang('word.comments')</div>
                 </div>
 
                 {{-- Actions --}}
@@ -396,10 +396,10 @@
                     @if (!$confirmingDelete)
                         <div class="d-flex gap-2">
                             <button class="btn btn-danger btn-sm" wire:click="confirmDelete">
-                                <i class="bi bi-trash me-1"></i> Delete
+                                <i class="bi bi-trash me-1"></i> @lang('word.delete')
                             </button>
                             <button class="btn btn-outline-secondary btn-sm ms-auto" wire:click="closePreview">
-                                Close
+                                @lang('word.close')
                             </button>
                         </div>
                     @endif
@@ -417,10 +417,10 @@
             <span style="font-size:22px;">⚠️</span>
             <div>
                 <div style="font-weight:700; font-size:14px; color:var(--confirm-title, #856404);">
-                    Are you sure?
+                    @lang('word.are_you_sure')
                 </div>
                 <div style="font-size:12px; color:var(--confirm-text, #856404);">
-                    This will permanently delete the post, all comments and reactions.
+                    @lang('word.delete_post_warning')
                 </div>
             </div>
         </div>
@@ -430,15 +430,15 @@
                 wire:loading.attr="disabled"
                 wire:target="deletePost">
                 <span wire:loading.remove wire:target="deletePost">
-                    <i class="bi bi-trash me-1"></i> Yes, Delete
+                    <i class="bi bi-trash me-1"></i> @lang('word.yes_delete')
                 </span>
                 <span wire:loading wire:target="deletePost">
-                    Deleting…
+                    @lang('word.deleting')
                 </span>
             </button>
             <button class="btn btn-outline-secondary btn-sm"
                 wire:click="$set('confirmingDelete', false)">
-                Cancel
+                @lang('word.cancel')
             </button>
         </div>
     </div>

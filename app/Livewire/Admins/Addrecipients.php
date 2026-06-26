@@ -41,123 +41,7 @@ class Addrecipients extends Component
 
     ];
 
-    private function processBloodRequest($recipient, string $status): void
-    {
-        $compatibility = [
-            'O-'  => ['O-'],
-            'O+'  => ['O+', 'O-'],
-            'A-'  => ['A-', 'O-'],
-            'A+'  => ['A+', 'A-', 'O+', 'O-'],
-            'B-'  => ['B-', 'O-'],
-            'B+'  => ['B+', 'B-', 'O+', 'O-'],
-            'AB-' => ['AB-', 'A-', 'B-', 'O-'],
-            'AB+' => ['AB+', 'AB-', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-'],
-        ];
-
-        try {
-            try {
-                $acceptable = Recipient::with('hospitals')->findOrFail($recipient->id);
-                $bloodType  = $acceptable->blood_type;
-
-                if (!array_key_exists($bloodType, $compatibility)) {
-                    $this->dispatch(
-                        'alert',
-                        type: 'Error',
-                        title: 'Error!',
-                        text: 'Unknown blood type!',
-                        icon: 'Error',
-                        postion: 'center',
-                        timer: 3000
-                    );
-                    return;
-                }
-
-                $inv_id = blood_inventories::whereIn('blood_type', $compatibility[$bloodType])
-                    ->where('status', 'stored')
-                    ->where('qty_units', '>=', $acceptable->qty_units_needed)
-                    ->first();
-
-                if (!$inv_id) {
-                    $this->dispatch(
-                        'alert',
-                        type: 'Error',
-                        title: 'Error!',
-                        text: 'Dont Have This Blood Type',
-                        icon: 'Error',
-                        postion: 'center',
-                        timer: 3000
-                    );
-                    return;
-                }
-
-                $performedBy = auth()->guard('admin')->user()->id;
-
-                Transfusions::create([
-                    'recipient_id'  => $recipient->id,
-                    'inventory_id'  => $inv_id->id,
-                    'blood_type'    => $bloodType,
-                    'qty_units'     => $acceptable->qty_units_needed,
-                    'transfused_at' => now(),
-                    'performed_by'  => $performedBy,
-                    'notes'         => null,
-                ]);
-
-                Inventory_movments::create([
-                    'inventory_id'        => $inv_id->id,
-                    'movement_type'       => 'outgoing',
-                    'qty_units'           => $acceptable->qty_units_needed,
-                    'related_entity_type' => 'hospital_request',
-                    'related_entity_id'   => $acceptable->id,
-                    'performed_by'        => $performedBy,
-                    'performed_at'        => now(),
-                    'notes'               => 'Sent to ' . $acceptable->hospitals->name . ' Hospital, Requested: ' . $bloodType . ', Used: ' . $inv_id->blood_type,
-                ]);
-
-                $remainunites = $inv_id->qty_units - $acceptable->qty_units_needed;
-                if ($remainunites == 0) {
-                    $inv_id->qty_units = 0;
-                    $inv_id->save();
-                } else {
-                    $inv_id->qty_units = $remainunites;
-                    $inv_id->save();
-                }
-
-                $acceptable->status = $status;
-                $acceptable->save();
-
-                $label = ucfirst($status);
-                $this->dispatch(
-                    'alert',
-                    type: 'Success',
-                    title: $label . '!',
-                    text: 'Request ' . $status . ' successfully!',
-                    icon: 'success',
-                    postion: 'center',
-                    timer: 3000
-                );
-            } catch (\Exception $ex) {
-                $this->dispatch(
-                    'alert',
-                    type: 'Error',
-                    title: 'Error!',
-                    text: $ex->getMessage(),
-                    icon: 'Error',
-                    postion: 'center',
-                    timer: 3000
-                );
-            }
-        } catch (\Exception $ex) {
-            $this->dispatch(
-                'alert',
-                type: 'Error',
-                title: 'Error!',
-                text: 'Request Failed!',
-                icon: 'Error',
-                postion: 'center',
-                timer: 3000
-            );
-        }
-    }
+    
     public function addrecipient()
     {
 
@@ -167,7 +51,7 @@ class Addrecipients extends Component
                 'name' => $this->name,
                 'blood_type' => $this->blood_type,
                 'hospital' => $this->hospital,
-                'request_date' => now(),
+                'request_date' => now()->setTimezone('Asia/Baghdad'),
                 'qty_units_needed' => $this->qty,
                 'status' => $this->status,
                 'request_type' => $this->r_type,
@@ -178,13 +62,6 @@ class Addrecipients extends Component
             ]);
 
 
-            if ($this->status == 'accepted') {
-                $this->inventory = Blood_inventories::all();
-                $this->processBloodRequest($recipient, 'accepted');
-            } elseif ($this->status == 'fulfilled') {
-                $this->inventory = Blood_inventories::all();
-                $this->processBloodRequest($recipient, 'fulfilled');
-            }
 
             $this->reset(['name', 'notes', 'hospital', 'qty', 'blood_type']);
             $this->status = '';
@@ -194,11 +71,20 @@ class Addrecipients extends Component
             foreach ($admins as $admin) {
                 $admin->notify(new BloodRequestNotification($recipient));
             }
+             $this->dispatch(
+                    'alert',
+                    type: 'Success',
+                    title: __('word.success_2'),
+                    text: __('word.recipient_updated_successfully'),
+                    icon: 'success',
+                    postion: 'center',
+                    timer: 3000
+                );
         } catch (\Exception $ex) {
             $this->dispatch(
                 'alert',
                 type: 'error',
-                title: 'error!',
+                title: __('word.error_3'),
                 text: $ex->getMessage(),
                 icon: 'error',
                 postion: 'center',

@@ -3,7 +3,7 @@
         <div class="card shadow-sm mb-4 border-0">
 
             <div class="card-header bg-body text-body d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h2 class="h5 mb-0">Blood Donation Admin Report</h2>
+                <h2 class="h5 mb-0">@lang('word.blood_donation') </h2>
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-body text-primary border">{{ date('M d, Y') }}</span>
                     <span class="badge bg-body text-primary border" id="digitalClock"
@@ -16,17 +16,17 @@
                 {{-- Filters --}}
                 <div class="row g-3 mb-4 p-3 bg-body rounded shadow-sm border">
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-body">Start Date</label>
+                        <label class="form-label fw-bold small text-body">@lang('word.start_date')</label>
                         <input type="date" class="form-control form-control-sm" wire:model.live="startDate">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-body">End Date</label>
+                        <label class="form-label fw-bold small text-body">@lang('word.end_date')</label>
                         <input type="date" class="form-control form-control-sm" wire:model.live="endDate">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold small text-body">Filter Blood Type</label>
+                        <label class="form-label fw-bold small text-body">@lang('word.filter') @lang('word.blood_type')</label>
                         <select class="form-select form-select-sm" wire:model.live="bloodType">
-                            <option value="">All Types</option>
+                            <option value="">@lang('word.all_types')</option>
                             @foreach (['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $t)
                                 <option value="{{ $t }}">{{ $t }}</option>
                             @endforeach
@@ -35,7 +35,7 @@
                 </div>
 
                 {{-- Section Toggles --}}
-                <p class="small fw-bold text-muted mb-2">Sections to include in report:</p>
+                <p class="small fw-bold text-muted mb-2">@lang('word.sections_to_include_in_report')</p>
                 <div class="d-flex flex-wrap gap-2 mb-4">
                     @php
                         $sections = [
@@ -70,8 +70,8 @@
                                     </svg>
                                 </div>
                                 <div class="text-start" style="line-height:1;">
-                                    <span class="d-block fw-bold small {{ $$prop ? 'text-success' : 'text-danger' }}">{{ $label }}</span>
-                                    <small class="text-muted" style="font-size:0.65rem;">{{ $$prop ? 'Visible' : 'Hidden' }}</small>
+                                    <span class="d-block fw-bold small {{ $$prop ? 'text-success' : 'text-danger' }}">@lang('word.'.$label) </span>
+                                    <small class="text-muted" style="font-size:0.65rem;">{{ $$prop ? __('word.visible') : __('word.hidden') }}</small>
                                 </div>
                             </label>
                         </div>
@@ -84,11 +84,11 @@
                     {{-- User Summary --}}
                     @if ($usersummary)
                         <div class="col-12">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">User Registration Data</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1">@lang('word.user_registration_data')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered align-middle">
                                     <thead class="table-light">
-                                        <tr><th>Total Users</th><th>Active</th><th>Suspended</th></tr>
+                                        <tr><th>@lang('word.total_users')</th><th>@lang('word.active')</th><th>@lang('word.suspended')</th></tr>
                                     </thead>
                                     <tbody>
                                         <tr>
@@ -105,11 +105,11 @@
                     {{-- Donations by Blood Type --}}
                     @if ($bdt)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">Donations by Blood Type</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1">@lang('word.donation_by') @lang('word.blood_type')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover table-striped border">
                                     <thead class="table-light">
-                                        <tr><th>Blood Type</th><th>Total Donations</th><th>Status</th></tr>
+                                        <tr><th>@lang('word.blood_type')</th><th>@lang('word.total') @lang('word.donations')</th><th>@lang('word.status')</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($donationsByBloodType as $type => $total)
@@ -118,9 +118,9 @@
                                                 <td>{{ $total }}</td>
                                                 <td>
                                                     @if ($total < 5)
-                                                        <span class="badge bg-danger">Critical Low</span>
+                                                        <span class="badge bg-danger">@lang('word.critical_low')</span>
                                                     @else
-                                                        <span class="badge bg-success">Healthy</span>
+                                                        <span class="badge bg-success">@lang('word.healthy')</span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -134,11 +134,11 @@
                     {{-- Stored Units by Blood Type --}}
                     @if ($storedUnits)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">Stored Units by Blood Type</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1"> @lang('word.stored_units_by_blood_type')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
-                                        <tr><th>Blood Type</th><th>Stored Units</th><th>Status</th></tr>
+                                        <tr><th>@lang('word.blood_type')</th><th>@lang('word.stored_units')</th><th>@lang('word.status')</th></tr>
                                     </thead>
                                     <tbody>
                                         @forelse ($storedByBloodType as $type => $count)
@@ -147,21 +147,21 @@
                                                 <td>{{ $count }}</td>
                                                 <td>
                                                     @if ($count < 5)
-                                                        <span class="badge bg-danger">Critical Low</span>
+                                                        <span class="badge bg-danger">@lang('word.critical_low')</span>
                                                     @elseif ($count < 10)
-                                                        <span class="badge bg-warning text-dark">Low</span>
+                                                        <span class="badge bg-warning text-dark">@lang('word.low')</span>
                                                     @else
-                                                        <span class="badge bg-success">Healthy</span>
+                                                        <span class="badge bg-success">@lang('word.healthy')</span>
                                                     @endif
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="3" class="text-center text-muted">No stored units found.</td></tr>
+                                            <tr><td colspan="3" class="text-center text-muted">@lang('word.no_stored_units_found')</td></tr>
                                         @endforelse
                                     </tbody>
                                     <tfoot class="table-light">
                                         <tr>
-                                            <td class="fw-bold">Total</td>
+                                            <td class="fw-bold">@lang('word.total')</td>
                                             <td class="fw-bold">{{ array_sum($storedByBloodType) }}</td>
                                             <td></td>
                                         </tr>
@@ -174,16 +174,16 @@
                     {{-- Inventory Status --}}
                     @if ($inventoryStatus)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">Inventory by Status</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1">@lang('word.inventory_by_status')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
-                                        <tr><th>Status</th><th>Count</th></tr>
+                                        <tr><th>@lang('word.status')</th><th>@lang('word.count')</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($inventoryByStatus as $status => $count)
                                             <tr>
-                                                <td class="text-capitalize">{{ $status }}</td>
+                                                <td class="text-capitalize">@lang('word.'.$status)</td>
                                                 <td>{{ $count }}</td>
                                             </tr>
                                         @endforeach
@@ -197,18 +197,18 @@
                     @if ($requestSummary)
                         <div class="col-md-6">
                             <h6 class="fw-bold text-primary border-bottom pb-1">
-                                Requests by Type
-                                <small class="text-muted fw-normal">(Total: {{ $totalRequests }})</small>
+                                @lang('word.requests_by_type')
+                                <small class="text-muted fw-normal">(@lang('word.total') {{ $totalRequests }})</small>
                             </h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
-                                        <tr><th>Request Type</th><th>Count</th><th>%</th></tr>
+                                        <tr><th>@lang('word.request_type')</th><th>@lang('word.count')</th><th>%</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($requestsByType as $type => $count)
                                             <tr>
-                                                <td>{{ $type }}</td>
+                                                <td> @lang('word.'.$type) </td>
                                                 <td>{{ $count }}</td>
                                                 <td>{{ $totalRequests > 0 ? number_format(($count / $totalRequests) * 100, 1) : 0 }}%</td>
                                             </tr>
@@ -216,16 +216,16 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <h6 class="fw-bold text-primary border-bottom pb-1 mt-3">Requests by Status</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1 mt-3"> @lang('word.requests_by_status')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
-                                        <tr><th>Status</th><th>Count</th></tr>
+                                        <tr><th>@lang('word.status')</th><th>@lang('word.count')</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($requestsByStatus as $status => $count)
                                             <tr>
-                                                <td class="text-capitalize">{{ $status }}</td>
+                                                <td class="text-capitalize">@lang('word.'.$status)</td>
                                                 <td>{{ $count }}</td>
                                             </tr>
                                         @endforeach
@@ -238,17 +238,17 @@
                     {{-- Requests by Hospital --}}
                     @if ($requestByHospital)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">Requests by Hospital (Top 10)</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1">@lang('word.requests_by_hospital_top_10')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover table-striped border">
                                     <thead class="table-light">
-                                        <tr><th>#</th><th>Hospital</th><th>Requests</th></tr>
+                                        <tr><th>#</th><th>@lang('word.hospital')</th><th>@lang('word.request')</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($requestsByHospital as $hospital => $count)
                                             <tr>
                                                 <td class="text-muted">{{ $loop->iteration }}</td>
-                                                <td>{{ $hospital }}</td>
+                                                <td>@lang('word.'.$hospital) </td>
                                                 <td>{{ $count }}</td>
                                             </tr>
                                         @endforeach
@@ -261,11 +261,11 @@
                     {{-- Top Donors --}}
                     @if ($donorActivity)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-primary border-bottom pb-1">Top 5 Donors</h6>
+                            <h6 class="fw-bold text-primary border-bottom pb-1">@lang('word.top_5_donors')</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
-                                        <tr><th>Rank</th><th>Donor Name</th><th>Donations</th></tr>
+                                        <tr><th>@lang('word.rank')</th><th>@lang('word.donor') @lang('word.name')</th><th>@lang('word.donations')</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach ($topDonors as $i => $donor)
@@ -290,21 +290,21 @@
                     {{-- Critical Blood Alert --}}
                     @if ($criticalBlood)
                         <div class="col-md-6">
-                            <h6 class="fw-bold text-danger border-bottom pb-1">⚠ Critical Blood Types (&lt; 5 units stored)</h6>
+                            <h6 class="fw-bold text-danger border-bottom pb-1">@lang('word.critical_blood_types_less_than_5_units_stored')</h6>
                             @if (count($criticalBloodTypes) === 0)
-                                <div class="alert alert-success py-2 small">All blood types are at healthy levels.</div>
+                                <div class="alert alert-success py-2 small">@lang('word.all_blood_types_are_at_healthy_levels')</div>
                             @else
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered border-danger">
                                         <thead class="table-danger">
-                                            <tr><th>Blood Type</th><th>Stored Units</th><th>Alert</th></tr>
+                                            <tr><th>@lang('word.blood_type')</th><th>@lang('word.stored_units')</th><th>@lang('word.alert')</th></tr>
                                         </thead>
                                         <tbody>
                                             @foreach ($criticalBloodTypes as $type => $count)
                                                 <tr>
                                                     <td class="fw-bold">{{ $type }}</td>
                                                     <td>{{ $count }}</td>
-                                                    <td><span class="badge bg-danger">Urgent Restock</span></td>
+                                                    <td><span class="badge bg-danger">@lang('word.urgent_restock') </span></td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -318,16 +318,16 @@
 
                 {{-- Export Bar --}}
                 <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span class="text-muted small">Toggle sections above to customise the report before exporting.</span>
+                    <span class="text-muted small">@lang('word.toggle_sections_report_export')</span>
                     <div class="btn-group shadow-sm">
                         <button wire:click="exportReport('A4')" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-file-earmark-pdf"></i> Export A4
+                            <i class="bi bi-file-earmark-pdf"></i> @lang('word.export_a4')
                         </button>
                         <button wire:click="exportReport('A3')" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-file-earmark-pdf"></i> Export A3
+                            <i class="bi bi-file-earmark-pdf"></i> @lang('word.export_a3')
                         </button>
                         <button onclick="printWithQZ('A4')" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-printer"></i> Print
+                            <i class="bi bi-printer"></i> @lang('word.print')
                         </button>
                     </div>
                 </div>
@@ -374,7 +374,7 @@
                 if (!qz.websocket.isActive()) await qz.websocket.connect();
 
                 const printer = await qz.printers.getDefault();
-                if (!printer) throw new Error('No default printer found.');
+                if (!printer) throw new Error(@json(__('word.no_default_printer_found')));
 
                 const response = await fetch(`{{ route('admin.report.printBase64') }}?${params}`);
                 const text = await response.text();
@@ -382,8 +382,8 @@
                 try {
                     json = JSON.parse(text);
                 } catch (e) {
-                    console.error('Server returned non-JSON:', text);
-                    throw new Error('Server error — check console for details.');
+                    console.error(@json(__('word.server_returned_non_json')), text);
+                    throw new Error(@json(__('word.server_error_check_console_for_details')));
                 }
 
                 await qz.print(qz.configs.create(printer), [{
@@ -400,12 +400,12 @@
                 console.error(err);
                 if (err.message.includes('Unable to establish')) {
                     window.dispatchEvent(new CustomEvent('alert', {
-                        detail: { title: 'QZ Tray Not Running', text: 'Falling back to browser print...', icon: 'warning', timer: 3000 }
+                        detail: { title: @json(__('word.qz_tray_not_running')), text: @json(__('word.falling_back_to_browser_print')), icon: 'warning', timer: 3000 }
                     }));
                     setTimeout(() => window.open(`{{ route('admin.report.printHtml') }}?${params}`, '_blank'), 1500);
                 } else {
                     window.dispatchEvent(new CustomEvent('alert', {
-                        detail: { title: 'Print Error', text: err.message, icon: 'error', timer: 4000 }
+                        detail: { title: @json(__('word.print_error')), text: err.message, icon: 'error', timer: 4000 }
                     }));
                 }
                 btn.disabled = false;

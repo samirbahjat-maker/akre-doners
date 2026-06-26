@@ -26,7 +26,7 @@
                                     <th>@lang('word.name')</th>
                                     <th>@lang('word.status')</th>
                                     <th>@lang('word.hospital')</th>
-                                    <th>request for</th>
+                                    <th>@lang('word.request_for')</th>
                                     <th>@lang('word.blood_type')</th>
                                     <th>@lang('word.time')</th>
                                 </tr>
@@ -41,9 +41,9 @@
                                                 class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">{{ $rs->id }}</a>
                                         </td>
                                         <td>{{ $rs->name }}</td>
-                                        <td><span class="badge text-bg-warning"> {{ $rs->status }} </span></td>
-                                        <td>{{ $rs->hospitals->name }}</td>
-                                        <td>{{ $rs->request_type }}</td>
+                                        <td><span class="badge text-bg-warning"> @lang('word.' . $rs->status) </span></td>
+                                        <td>@lang('word.' . ($rs->hospitals->name ?? 'N/A'))</td>
+                                        <td>@lang('word.' . $rs->request_type) </td>
                                         <td>{{ $rs->blood_type }}</td>
                                         <td>{{ \Carbon\Carbon::parse($rs->request_date)->diffForHumans() }}</td>
 
@@ -84,15 +84,17 @@
             <div class="card mb-4">
                 <div class="card-header">
                     <h3 class="card-title">@lang('word.inventory_records')</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
-                            <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                            <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                        </button>
-
-                    </div>
+                   <div class="card-tools d-flex align-items-center gap-2">
+                <span class="badge text-bg-secondary">
+                    {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
+                </span>
+                <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
+                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                </button>
+            </div>
                 </div>
-                
+
 
                 <!-- /.card-header -->
                 <div class="card-body ">
@@ -111,17 +113,17 @@
                         <div class="col-md-4 col-12 text-center border-end">
                             <span class="text-danger"><i class="bi bi-droplet-fill"></i></span>
                             <h5 class="fw-bold mb-0">{{ $expiredCount }}</h5>
-                            <span class="text-uppercase">Expired Units</span>
+                            <span class="text-uppercase">@lang('word.expired_units_2')</span>
                         </div>
                         <div class="col-md-4 col-12 text-center border-end">
                             <span class="text-primary"><i class="bi bi-arrow-down-circle"></i></span>
                             <h5 class="fw-bold mb-0">{{ $incomingCount }}</h5>
-                            <span class="text-uppercase">Incoming Units</span>
+                            <span class="text-uppercase">@lang('word.incoming_units')</span>
                         </div>
                         <div class="col-md-4 col-12 text-center">
                             <span class="text-warning"><i class="bi bi-arrow-up-circle"></i></span>
                             <h5 class="fw-bold mb-0">{{ $outgoingCount }}</h5>
-                            <span class="text-uppercase">Outgoing Units</span>
+                            <span class="text-uppercase">@lang('word.outgoing_units')</span>
                         </div>
                     </div>
                 </div>
@@ -150,8 +152,8 @@
                 <div class="info-box-content">
                     <a class="link-light link-offset-2 link-offset-3-hover link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
                         href="{{ route('adminexunits') }}">
-                        <span class="info-box-text">@lang('word.expired_units')</span>
-                        <span class="info-box-number">see all @lang('word.units')</span>
+                        <span class="info-box-text">@lang('word.expired_units') : {{ $expiredCount }}</span>
+                        <span class="info-box-number">@lang('word.see_all') @lang('word.units')</span>
                     </a>
 
 
@@ -179,7 +181,7 @@
     <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"
         integrity="sha256-+vh8GkaU7C9/wbSLIcwq82tQ2wTf44aOHA8HlBMwRI8=" crossorigin="anonymous"></script>
 
-        
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const bloodData = @json($data);
@@ -189,6 +191,9 @@
             //   { blood_type: "A-", total_incoming: 60, total_outgoing: 40, total_expired: 5 },
             //   ...
             // ]
+            const seriesIncoming = @json(__('word.incoming'));
+            const seriesOutgoing = @json(__('word.outgoing'));
+            const seriesExpired = @json(__('word.expired'));
 
             function getChartOptions(isDark) {
                 return {
@@ -199,15 +204,15 @@
                         foreColor: isDark ? '#f8f9fa' : '#212529'
                     },
                     series: [{
-                            name: 'Incoming',
+                            name: seriesIncoming,
                             data: bloodData.map(item => item.total_incoming)
                         },
                         {
-                            name: 'Outgoing',
+                            name: seriesOutgoing,
                             data: bloodData.map(item => item.total_outgoing)
                         },
                         {
-                            name: 'Expired',
+                            name: seriesExpired,
                             // ensure expired values are positive
                             data: bloodData.map(item => Math.abs(item.total_expired))
                         }

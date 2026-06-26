@@ -79,8 +79,8 @@ class Posts extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'The post created successfully',
+            title: __('word.success_3'),
+            text: __('word.the_post_created_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000
@@ -90,7 +90,7 @@ class Posts extends Component
             $this->dispatch(
             'alert',
             type: 'Error',
-            title: 'Error!',
+            title: __('word.error_4'),
             text: $ex->getMessage(),
             icon: 'error',
             postion: 'center',

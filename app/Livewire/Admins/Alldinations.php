@@ -5,11 +5,9 @@ namespace App\Livewire\Admins;
 use App\Models\Blood_inventories;
 use App\Models\Donation;
 use App\Models\Inventory_movments;
-use App\Models\User;
-use Dompdf\Dompdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 class Alldinations extends Component
@@ -19,43 +17,78 @@ class Alldinations extends Component
         $qty_units_needed, $status, $notes, $query;
     public $stickerUrl = null;
 
-    public function mount()
+    // ── Status filter checkboxes ──────────────────────────
+    public array $selectedStatuses = ['collected', 'testing', 'rejected'];
+
+    public function mount(): void
     {
-        $this->alldonation = Donation::with('user')
+        $this->alldonation = $this->getDonations();
+    }
+
+    // ── Shared query ──────────────────────────────────────
+    private function getDonations()
+    {
+        return Donation::with('user')
             ->where('status', '!=', 'stored')
+            ->when($this->query, fn($q) => $q->where(function ($q2) {
+                $q2->whereHas(
+                    'user',
+                    fn($u) =>
+                    $u->where('name', 'like', '%' . $this->query . '%')
+                        ->orWhere('phone_num', 'like', '%' . $this->query . '%')
+                )
+                    ->orWhere('blood_type', 'like', '%' . $this->query . '%')
+                    ->orWhere('status', 'like', '%' . $this->query . '%');
+            }))
+            ->when(
+                count($this->selectedStatuses) > 0,
+                fn($q) => $q->whereIn('status', $this->selectedStatuses)
+            )
             ->orderBy('created_at', 'desc')
             ->get();
     }
 
-    public function testing($id)
+    public function updatedQuery(): void
+    {
+        $this->alldonation = $this->getDonations();
+    }
+    public function updatedSelectedStatuses(): void
+    {
+        $this->alldonation = $this->getDonations();
+    }
+
+    // ── Testing ───────────────────────────────────────────
+    public function testing(int $id): void
     {
         $test = Donation::findOrFail($id);
         $test->status = 'testing';
         $test->save();
 
-        $this->alldonation = Donation::with('user')
-            ->where('status', '!=', 'stored')
-            ->orderBy('created_at', 'desc')
-            ->get();
-        $this->stickerUrl = $this->generateSticker($test, null);
+        $serial = 'SN-' . str_pad($test->id, 5, '0', STR_PAD_LEFT) . '-' . now()->format('Ymd');
+        $this->stickerUrl = $this->generateSticker($test, null, $serial);
+        $this->alldonation = $this->getDonations();
 
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'On the test',
+            title: __('word.success_3'),
+            text: __('word.on_the_test'),
             icon: 'success',
             postion: 'center',
             timer: 3000
         );
     }
 
-    public function stored($id)
+    // ── Stored ────────────────────────────────────────────
+    public function stored(int $id): void
     {
+
         try {
             $store = Donation::with('user')->findOrFail($id);
             $store->status = 'stored';
             $store->save();
+            $serial = 'SN-' . str_pad($store->id, 5, '0', STR_PAD_LEFT) . '-' . now()->format('Ymd');
+
 
             $inventoryrecord = Blood_inventories::create([
                 'donation_id' => $store->id,
@@ -75,22 +108,17 @@ class Alldinations extends Component
                 'related_entity_id'   => $store->id,
                 'performed_by'        => Auth::guard('admin')->user()->id,
                 'performed_at'        => now(),
-                'notes'               => 'Donor ID ' . $store->id . ', blood type ' . $store->blood_type,
+                'notes'               => 'Donor ID ' . $store->id . ', blood type ' . $store->blood_type."| Serial : ".$serial,
             ]);
 
-            // ── Generate sticker ──────────────────────────────
-            $this->stickerUrl = $this->generateSticker($store, $inventoryrecord);
-
-            $this->alldonation = Donation::with('user')
-                ->where('status', '!=', 'stored')
-                ->orderBy('created_at', 'desc')
-                ->get();
+            $this->stickerUrl = $this->generateSticker($store, $inventoryrecord, $serial);
+            $this->alldonation = $this->getDonations();
 
             $this->dispatch(
                 'alert',
                 type: 'Success',
-                title: 'Success!',
-                text: 'Added to inventory',
+                title: __('word.success_3'),
+                text: __('word.added_to_inventory'),
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -100,7 +128,7 @@ class Alldinations extends Component
             $this->dispatch(
                 'alert',
                 type: 'error',
-                title: 'error!',
+                title: __('word.error_3'),
                 text: $ex->getMessage(),
                 icon: 'error',
                 postion: 'center',
@@ -109,74 +137,62 @@ class Alldinations extends Component
         }
     }
 
-    private function generateSticker(Donation $donation, ?Blood_inventories $inventory = null): string
-{
-    $dir = storage_path('app/public/stickers');
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    // ── Generate sticker ──────────────────────────────────
+    private function generateSticker(Donation $donation, ?Blood_inventories $inventory = null, ?string $serial = null): string
+    {
+        // Use passed serial or generate one if called standalone
+        $serial ??= 'SN-' . str_pad($donation->id, 5, '0', STR_PAD_LEFT) . '-' . now()->format('Ymd');
 
-    $filename = "sticker_{$donation->id}_" . now()->format('Ymd_His') . ".pdf";
-    $path     = $dir . '/' . $filename;
+        $dir = storage_path('app/public/stickers');
+        if (!is_dir($dir)) mkdir($dir, 0755, true);
 
-    $statusColors = [
-        'collected' => '#27AE60',
-        'testing'   => '#F39C12',
-        'rejected'  => '#C0392B',
-        'stored'    => '#2980B9',
-    ];
+        $filename = "sticker_{$donation->id}_" . now()->format('Ymd_His') . ".pdf";
+        $path     = $dir . '/' . $filename;
 
-    $data = [
-        'donation'     => $donation,
-        'inventory'    => $inventory,
-        'statusColor'  => $statusColors[$donation->status] ?? '#95A5A6',
-        'exDate'       => $inventory ? Carbon::parse($inventory->ex_date)->format('Y-m-d') : 'N/A',
-        'donationDate' => Carbon::parse($donation->donation_date)->format('Y-m-d'),
-        'serial'       => 'SN-' . str_pad($donation->id, 5, '0', STR_PAD_LEFT)
-            . '-' . now()->format('Ymd'),
-    ];
+        $statusColors = [
+            'collected' => '#27AE60',
+            'testing'   => '#F39C12',
+            'rejected'  => '#C0392B',
+            'stored'    => '#2980B9',
+        ];
 
-    $dompdf = new Dompdf([
-        'margin_top'    => 0,
-        'margin_bottom' => 0,
-        'margin_left'   => 0,
-        'margin_right'  => 0,
-        'dpi'           => 96,
-        'isRemoteEnabled' => true,
-    ]);
+        $serial = 'SN-' . str_pad($donation->id, 5, '0', STR_PAD_LEFT) . '-' . now()->format('Ymd');
 
-    $html = view('stickers.donation-sticker', $data)->render();
-    $dompdf->loadHtml($html);
-    $dompdf->setPaper([0, 0, 226.77, 141.73]);
-    $dompdf->render();
+        $generator   = new \Picqer\Barcode\BarcodeGeneratorHTML();
+        $barcodeHtml = $generator->getBarcode($serial, $generator::TYPE_CODE_128, 1, 36);
 
-    file_put_contents($path, $dompdf->output());
+        $data = [
+            'donation'     => $donation,
+            'inventory'    => $inventory,
+            'statusColor'  => $statusColors[$donation->status] ?? '#95A5A6',
+            'exDate'       => Carbon::parse($donation->donation_date)->addDays(30)->format('Y-m-d'),
+            'donationDate' => Carbon::parse($donation->donation_date)->format('Y-m-d'),
+            'serial'       => $serial,
+            'barcodeHtml'  => $barcodeHtml,
+        ];
 
-    return asset('storage/stickers/' . $filename);
-}
-    public function deletedonation($id)
+        $pdf = Pdf::loadView('stickers.donation-sticker', $data)
+            ->setPaper([0, 0, 170.08, 113.39], 'landscape');
+
+        file_put_contents($path, $pdf->output());
+
+        return asset('storage/stickers/' . $filename);
+    }
+
+    // ── Delete ────────────────────────────────────────────
+    public function deletedonation(int $id): void
     {
         try {
             Donation::findOrFail($id)->delete();
             session()->flash('success', 'Donation deleted successfully!');
-            $this->alldonation = Donation::with('user')->get();
+            $this->alldonation = $this->getDonations();
         } catch (\Exception $ex) {
             session()->flash('error', 'Failed to delete donation: ' . $ex->getMessage());
         }
     }
 
-    public function updatedQuery()
-    {
-        $this->alldonation = Donation::whereHas('user', function ($q) {
-            $q->where('name', 'like', '%' . $this->query . '%')
-                ->orWhere('phone_num', 'like', '%' . $this->query . '%');
-        })->orWhere('status', $this->query)
-            ->orWhere('blood_type', $this->query)
-            ->orderBy('created_at', 'desc')
-            ->with('user')
-            ->get();
-    }
-
-
-    public function updateDonation()
+    // ── Update ────────────────────────────────────────────
+    public function updateDonation(): void
     {
         try {
             $this->validate([
@@ -187,8 +203,7 @@ class Alldinations extends Component
                 'notes'            => 'nullable|string',
             ]);
 
-            $donation = Donation::findOrFail($this->donation_id);
-            $donation->update([
+            Donation::findOrFail($this->donation_id)->update([
                 'donation_date' => $this->donation_date,
                 'blood_type'    => $this->blood_type,
                 'qty_units'     => $this->qty_units_needed,
@@ -197,11 +212,11 @@ class Alldinations extends Component
             ]);
 
             session()->flash('success', 'Donation updated successfully!');
-            $this->alldonation = Donation::with('user')->get();
+            $this->alldonation = $this->getDonations();
         } catch (\Illuminate\Validation\ValidationException $e) {
             session()->flash('error', 'Validation failed: ' . $e->getMessage());
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to update donation: ' . $e->getMessage());
+            session()->flash('error', 'Failed to update: ' . $e->getMessage());
         }
     }
 

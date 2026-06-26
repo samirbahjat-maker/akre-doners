@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class donation extends Model
+class Donation extends Model
 {
     use HasFactory;
     protected $guarded = [];

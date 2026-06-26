@@ -28,7 +28,7 @@
                         <div class=" mb-3 col-auto d-flex align-items-end">
                             @if ($stickerUrl)
                                 <a href="{{ $stickerUrl }}" target="_blank" class="btn  btn-outline-danger">
-                                    🖨️ Print Sticker
+                                    @lang('word.print_sticker')
                                 </a>
                             @endif
                         </div>
@@ -117,7 +117,7 @@
                                                                     <option selected>@lang('word.choose')</option>
                                                                     @foreach ($statuesoptions as $st)
                                                                         <option value="{{ $st }}">
-                                                                            {{ $st }}</option>
+                                                                             @lang('word.'.$st) </option>
                                                                     @endforeach
 
                                                                 </select>

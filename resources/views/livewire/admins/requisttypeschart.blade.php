@@ -6,28 +6,38 @@
             {{-- ── Bar Chart ── --}}
             <div class="col-lg-7 mb-4 mb-lg-0">
                 <div class="card h-100">
-                    <div class="card-header">
-
-                        <h3 class="card-title">Requested Types</h3>
-                    </div>
+                     <div class="card-header">
+    <h3 class="card-title">@lang('word.requested_types')</h3>
+    <div class="card-tools">
+        <span class="badge text-bg-secondary">
+            {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
+        </span>
+    </div>
+</div>
                     <div class="card-body">
                         <div wire:ignore id="requistTypes-chart" style="min-height: 365px;"></div>
                     </div>
                     
                 </div>
+               
             </div>
 
             {{-- ── Pie Chart ── --}}
             <div class="col-lg-5">
                 <div class="card h-100">
                     <div class="card-header">
-                        <h3 class="card-title">Type Distribution</h3>
+                        <h3 class="card-title">@lang('word.type_distribution')</h3>
+                        <div class="card-tools">
+        <span class="badge text-bg-secondary">
+            {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
+        </span>
+    </div>
                     </div>
                     <div class="card-body d-flex align-items-center justify-content-center">
                         <div wire:ignore id="requistTypes-pie" style="min-height: 365px; width: 100%;"></div>
                     </div>
                     <div class="card-footer text-center">
-                        <small class="text-muted">Percentage share of each request type</small>
+                        <small class="text-muted">@lang('word.percentage_share_of_each_request_type')</small>
                     </div>
                 </div>
             </div>
@@ -41,7 +51,12 @@
 
     @script
         <script>
-            const requestData = @json($data);
+              const requestData = @json(
+        collect($data)->map(fn ($i) => [
+            'request_type' => __('word.' . $i['request_type']),
+            'total'        => $i['total'],
+        ])
+    );
 
             const isDark = () =>
                 document.documentElement.classList.contains('dark') ||
@@ -62,9 +77,10 @@
             };
 
             // ── Bar chart options ──────────────────────────────────────────
+            const seriesName = @json(__('word.total')); 
             const barOptions = () => ({
                 series: [{
-                    name: 'Total Requests',
+                    name: seriesName,
                     data: requestData.map(i => i.total)
                 }],
                 chart: {
@@ -182,7 +198,7 @@
                                 show: true,
                                 total: {
                                     show: true,
-                                    label: 'Total',
+                                    label: seriesName,
                                     fontSize: '13px',
                                     fontWeight: 500,
                                     color: c.subtext(),

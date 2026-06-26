@@ -2,7 +2,7 @@
 <div>
     <div class="card">
     <div class="card-header">
-        <h3>Recipient Details</h3>
+        <h3>@lang('word.recipient_details')</h3>
     </div>
     <div class="card-body">
         @if ($accepted==='accepted')
@@ -19,12 +19,12 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label"><strong>Blood Type:</strong></label>
+                <label class="form-label"><strong>@lang('word.blood_type'):</strong></label>
                 <input type="text" name="blood_type" class="form-control" value="{{ $recipient->blood_type }}"readonly>
             </div>
 
             <div class="mb-3">
-                <label class="form-label"><strong>Quantity Needed:</strong></label>
+                <label class="form-label"><strong>@lang('word.quantity_needed')</strong></label>
                 <input type="number" name="qty_units_needed" class="form-control" value="{{ $recipient->qty_units_needed }}"readonly>
             </div>
 
@@ -34,7 +34,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label"><strong>Status:</strong></label>
+                <label class="form-label"><strong>@lang('word.status'):</strong></label>
                 <select name="status" wire:model="status" class="form-select">
                     <option value="requested" {{ $recipient->status == 'requested' ? 'selected' : '' }}>Requested</option>
                     <option value="accepted" {{ $recipient->status == 'accepted' ? 'selected' : '' }}>Accepted</option>
@@ -43,7 +43,7 @@
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-primary">Update Recipient</button>
+            <button type="submit" class="btn btn-primary">@lang('word.update_recipient')</button>
         </form>
         @endif
     </div>

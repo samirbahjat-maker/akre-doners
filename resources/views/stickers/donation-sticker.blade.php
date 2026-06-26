@@ -2,135 +2,125 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Bootstrap Icons -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
 <style>
-    @page {
-    margin: 0mm;
-    size: 80mm 50mm;
-}
+    @page { margin: 0; size: 60mm 40mm; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 60mm; height: 40mm; overflow: hidden; }
     body {
-        width: 80mm; height: 50mm;
-        font-family: Helvetica, Arial, sans-serif;
-        font-size: 8pt;
-        overflow: hidden;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        background: #fff;
+        padding: 0 0 0 14mm;
     }
 
-    /* ── Header ── */
+    /* ── Header / Status Bar ── */
     .header {
-        background: #C0392B;
-        color: #fff;
-        border-radius: 10%;
-        text-align: center;
-        font-size: 10pt;
-        font-weight: bold;
-        padding: 2.5mm 0;
-        margin: 2px;
-        letter-spacing: 0.5pt;
-    }
-
-    /* ── Body ── */
-    .body {
-        display: table;
         width: 100%;
-        padding: 2mm 3mm;
-    }
-    .info  { display: table-cell; width: 62mm; vertical-align: top; }
-    .badge { display: table-cell; width: 16mm; vertical-align: middle; text-align: center; }
-
-    /* Info rows */
-    .row { margin-bottom: 1.8mm; }
-    .label {
-        font-size: 5pt;
-        color: #95A5A6;
-        text-transform: uppercase;
-        letter-spacing: 0.3pt;
-    }
-    .value { font-size: 8pt; font-weight: bold; color: #2C3E50; }
-
-    /* Blood type circle */
-    .blood-circle {
-        width: 12mm; height: 12mm;
-        background: #C0392B;
-        border-radius: 50%;
-        display: inline-block;
-        line-height: 9mm;
-        text-align: center;
-        color: #fff;
-        font-size: 11pt;
-        
-        font-weight: bold;
+        padding: 0 ;
+        margin-bottom: 2mm;
     }
 
-    /* ── Footer ── */
-    .footer {
-        border-top: 0.4pt solid #ECECEC;
-        padding: 1.5mm 3mm;
-        display: table;
-        width: 100%;
-    }
-    .footer-left  { display: table-cell; vertical-align: middle; }
-    .footer-right { display: table-cell; vertical-align: middle; text-align: right; }
-    .footer-center { display: table-cell; vertical-align: middle; text-align: center; }
-
-    .status-pill {
-        display: inline-block;
-        background: {{ $statusColor }};
-        color: #fff;
-        font-size: 6.5pt;
-        font-weight: bold;
-        padding: 0.8mm 2.5mm;
-        border-radius: 2mm;
-        text-transform: uppercase;
-        letter-spacing: 0.3pt;
-    }
-    .expiry {
+    .status-bar {
+        background-color: {{ $statusColor }};
+        color: #FFFFFF;
+        height: 7mm;
+        border-radius: 3.5mm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-size: 6pt;
-        color: #E74C3C;
-        font-weight: bold;
-        margin-left: 2mm;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.8pt;
     }
-    .serial { font-size: 5pt; color: #BDC3C7; }
-    .notes  { font-size: 5.5pt; color: #95A5A6; font-style: italic; margin-top: 0.5mm; }
+
+    .status-bar::before {
+        content: '🗒 '; /* Simple glyph for report icon */
+        font-size: 8pt;
+        margin-right: 1.5mm;
+    }
+
+    /* ── Details Section ── */
+    .details {
+        padding: 0 4mm;
+        margin-bottom: 2mm;
+        line-height: 1.3;
+    }
+
+    .line {
+        font-size: 6pt;
+        color: #555;
+        margin-bottom: 0.5mm;
+        vertical-align: middle;
+    }
+
+    .bold-val {
+        font-weight: bold;
+        color: #000;
+        margin-left: 1mm;
+    }
+
+    /* ── Blood Type Capsule ── */
+    .blood-capsule {
+        background-color: #C0392B;
+        color: #FFFFFF;
+        padding: 0.2mm 1.5mm 0.2mm; /* Micro adjustment for vertical centeing */
+        border-radius: 2mm;
+        font-size: 6pt;
+        font-weight: 900;
+        margin: 0 1mm;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .date-row {
+        font-size: 5.5pt;
+        color: #555;
+        margin-top: 1.5mm;
+    }
+
+    /* ── Barcode ── */
+    .barcode-container {
+        padding: 0 3mm;
+        text-align: center;
+    }
+
+    .barcode-container img {
+        width: 100%;
+        height: auto;
+        max-height: 12mm;
+        display: block;
+    }
+
+    .serial {
+        font-size: 4pt;
+        color: #777;
+        font-family: 'Courier New', monospace;
+        letter-spacing: 0.5pt;
+        margin-top: 1mm;
+    }
 </style>
 </head>
 <body>
-    <div class="header"> BLOOD DONATION UNIT</div>
 
-    <div class="body">
-        <div class="info">
-            <div class="row">
-                <div class="label">Donor</div>
-                <div class="value">{{ $donation->user->name ?? 'N/A' }} &nbsp;#{{ $donation->user_id }}</div>
-            </div>
-            <div class="row">
-                <div class="label">Volume</div>
-                <div class="value">{{ $donation->qty_units }} mL</div>
-            </div>
-            <div class="row">
-                <div class="label">Collected on</div>
-                <div class="value">{{ $donationDate }}</div>
-            </div>
+    
+
+    <div class="details">
+        <div class="line">
+            Donor:<span class="bold-val">{{ $donation->user->name ?? 'N/A' }}</span>
         </div>
-        <div class="badge">
-            <div class="blood-circle">{{ $donation->blood_type }}</div>
+        <div class="line">
+            Blood Type:<span class="blood-capsule">{{ $donation->blood_type }}</span> Qty:<span class="bold-val">{{ $donation->qty_units }} unit(s)</span>
+        </div>
+        <div class="line date-row">
+            Date:<span class="bold-val">{{ $donationDate }}</span> Expires:<span class="bold-val">{{ $exDate }}</span>
         </div>
     </div>
 
-    <div class="footer">
-        <div class="footer-left">
-            <span class="status-pill">{{ strtoupper($donation->status) }}</span>
-            
-            
-        </div>
-        <div class="footer-center">
-            <span class="expiry">EXP: {{ $exDate }}</span>
-        </div>
-        <div class="footer-right">
-            <div class="serial">{{ $serial }}</div>
-        </div>
+    <div class="barcode-container">
+        <div>
+            {!! $barcodeHtml !!}
+            </div> 
+        <div class="serial">{{ $serial }}</div>
     </div>
 
 </body>

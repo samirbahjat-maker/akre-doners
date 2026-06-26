@@ -51,8 +51,8 @@ class Usersrecord extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'User Banned successfully!',
+            title: __('word.success_3'),
+            text: __('word.user_banned_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000

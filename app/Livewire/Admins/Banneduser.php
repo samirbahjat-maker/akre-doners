@@ -52,8 +52,8 @@ class Banneduser extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'User actived successfully!',
+            title: __('word.success_3'),
+            text: __('word.user_actived_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000
@@ -70,8 +70,8 @@ class Banneduser extends Component
         $this->dispatch(
             'alert',
             type: 'Success',
-            title: 'Success!',
-            text: 'User inactived successfully!',
+            title: __('word.success_3'),
+            text: __('word.user_inactived_successfully'),
             icon: 'success',
             postion: 'center',
             timer: 3000

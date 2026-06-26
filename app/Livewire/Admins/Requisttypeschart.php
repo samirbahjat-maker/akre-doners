@@ -4,6 +4,7 @@ namespace App\Livewire\Admins;
 
 use App\Models\Recipient;
 use Livewire\Component;
+use Carbon\Carbon;
 
 class Requisttypeschart extends Component
 {
@@ -11,11 +12,19 @@ class Requisttypeschart extends Component
 
     public function mount(): void
     {
+        $this->loadData();
+    }
+
+    public function loadData(): void
+    {
         $types = ['Dialysis', 'Surgery', 'Thalassemia', 'Emergency', 'others'];
 
-        // Single query with groupBy instead of N separate queries
+        $start = Carbon::now()->startOfMonth();
+        $end   = Carbon::now()->endOfMonth();
+
         $counts = Recipient::query()
             ->whereIn('request_type', $types)
+            ->whereBetween('request_date', [$start, $end])
             ->selectRaw('request_type, COUNT(*) as total')
             ->groupBy('request_type')
             ->pluck('total', 'request_type');

@@ -14,7 +14,7 @@ class Comment extends Model
     }
     public function post()
     {
-        return $this->belongsTo(posts::class, 'post_id');
+        return $this->belongsTo(Posts::class, 'post_id');
     }
 
     public function user()

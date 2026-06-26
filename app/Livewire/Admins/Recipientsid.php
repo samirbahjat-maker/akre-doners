@@ -32,8 +32,8 @@ class Recipientsid extends Component
             $this->dispatch(
                 'alert',
                 tpye: 'Success',
-                title: 'Success!',
-                text: 'Recipient Updated successfully!',
+                title: __('word.success_3'),
+                text: __('word.recipient_updated_successfully'),
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -44,8 +44,8 @@ class Recipientsid extends Component
             $this->dispatch(
                 'alert',
                 tpye: 'error',
-                title: 'error!',
-                text: 'Recipient Fail !',
+                title: __('word.error_3'),
+                text: __('word.recipient_fail'),
                 icon: 'error',
                 postion: 'center',
                 timer: 2000

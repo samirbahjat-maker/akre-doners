@@ -6,17 +6,62 @@ use App\Http\Controllers\Controller;
 use App\Models\Blood_inventories;
 use App\Models\Recipient;
 use App\Models\User;
+use ArPHP\I18N\Arabic;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
+    private ?Arabic $arabic = null;
+
+    private function arabic(): Arabic
+    {
+        if (!$this->arabic) {
+            $this->arabic = new Arabic();
+        }
+        return $this->arabic;
+    }
+
+    /**
+     * utf8Glyphs() already handles both shaping AND RTL reordering internally.
+     * Do NOT reverse words manually — that was doubling the reversal.
+     */
+    private function reshapeString(string $value): string
+    {
+        if (!preg_match('/\p{Arabic}/u', $value)) {
+            return $value;
+        }
+        return $this->arabic()->utf8Glyphs($value);
+    }
+
+    private function reshapeData(array $data): array
+    {
+        array_walk_recursive($data, function (&$value) {
+            if (is_string($value)) {
+                $value = $this->reshapeString($value);
+            }
+        });
+        return $data;
+    }
+
+    private function isRtl(): bool
+    {
+        return in_array(app()->getLocale(), ['ar', 'ku', 'ckb']);
+    }
+
+    // ── Public actions ────────────────────────────────────────────────────────
+
     public function print(Request $request)
     {
         $data = $this->buildReportData($request);
         $size = $request->get('size', 'A4');
 
-        $pdf = Pdf::loadView('admins.reportpdf', $data)->setPaper($size, 'portrait');
+        if ($this->isRtl()) {
+            $data = $this->reshapeData($data);
+        }
+
+        $pdf = Pdf::loadView('admins.reportpdf', $data)
+            ->setPaper($size, 'portrait');
 
         return response($pdf->output(), 200)
             ->header('Content-Type', 'application/pdf')
@@ -33,6 +78,11 @@ class ReportController extends Controller
     {
         $data     = $this->buildReportData($request);
         $size     = $request->get('size', 'A4');
+
+        if ($this->isRtl()) {
+            $data = $this->reshapeData($data);
+        }
+
         $pdf      = Pdf::loadView('admins.reportpdf', $data)->setPaper($size, 'portrait');
         $filename = 'report-' . ($request->startDate ?? 'all') . '-' . ($request->endDate ?? 'all') . '.pdf';
 
@@ -45,10 +95,17 @@ class ReportController extends Controller
     {
         $data = $this->buildReportData($request);
         $size = $request->get('size', 'A4');
-        $pdf  = Pdf::loadView('admins.reportpdf', $data)->setPaper($size, 'portrait');
+
+        if ($this->isRtl()) {
+            $data = $this->reshapeData($data);
+        }
+
+        $pdf = Pdf::loadView('admins.reportpdf', $data)->setPaper($size, 'portrait');
 
         return response()->json(['pdf' => base64_encode($pdf->output())]);
     }
+
+    // ── Data builder ──────────────────────────────────────────────────────────
 
     private function buildReportData(Request $request): array
     {
@@ -56,24 +113,22 @@ class ReportController extends Controller
         $endDate   = $request->get('endDate');
         $bloodType = $request->get('bloodType');
 
-        // ── Users ─────────────────────────────────────────────────
         $userQ = User::query();
         if ($startDate && $endDate) {
             $userQ->whereBetween('created_at', [$startDate, $endDate]);
         }
-        // ReportController buildReportData()
-$usersCount = [
-    'active'    => (clone $userQ)->where('status', 'active')->count(),
-    'suspended' => (clone $userQ)->where('status', 'suspended')->count(),
-    'total'     => (clone $userQ)->count(),
-    'byStatus'  => (clone $userQ)
-        ->selectRaw('status, COUNT(*) as total')
-        ->groupBy('status')
-        ->pluck('total', 'status')
-        ->toArray(),
-];
 
-        // ── Donations / Inventory ─────────────────────────────────
+        $usersCount = [
+            'active'    => (clone $userQ)->where('status', 'active')->count(),
+            'suspended' => (clone $userQ)->where('status', 'suspended')->count(),
+            'total'     => (clone $userQ)->count(),
+            'byStatus'  => (clone $userQ)
+                ->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status')
+                ->toArray(),
+        ];
+
         $donQ = Blood_inventories::query();
         if ($bloodType)             $donQ->where('blood_type', $bloodType);
         if ($startDate && $endDate) $donQ->whereBetween('created_at', [$startDate, $endDate]);
@@ -90,7 +145,6 @@ $usersCount = [
             ->pluck('total', 'status')
             ->toArray();
 
-        // ── Stored units per blood type ───────────────────────────
         $storedByBloodType = Blood_inventories::query()
             ->where('status', 'stored')
             ->when($bloodType, fn($q) => $q->where('blood_type', $bloodType))
@@ -122,7 +176,6 @@ $usersCount = [
             ->map(fn($row) => ['name' => $row->name, 'total' => $row->total])
             ->toArray();
 
-        // ── Requests ──────────────────────────────────────────────
         $reqQ = Recipient::query();
         if ($startDate && $endDate) $reqQ->whereBetween('request_date', [$startDate, $endDate]);
         if ($bloodType)             $reqQ->where('blood_type', $bloodType);
@@ -150,7 +203,6 @@ $usersCount = [
             ->pluck('total', 'hospital')
             ->toArray();
 
-        // ── Section toggles ───────────────────────────────────────
         $tog = fn($key) => $request->has($key) ? $request->boolean($key) : true;
 
         return [

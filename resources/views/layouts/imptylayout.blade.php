@@ -79,14 +79,14 @@
       <!--begin::Footer-->
       <footer class="app-footer">
         <!--begin::To the end-->
-        <div class="float-end d-none d-sm-inline">Anything you want</div>
+        <div class="float-end d-none d-sm-inline">@lang('word.anything_you_want')</div>
         <!--end::To the end-->
         <!--begin::Copyright-->
         <strong>
-          Copyright &copy; 2025-2026&nbsp;
+          @lang('word.copyright_copyright_2025_2026_nbsp')
           <a href="#" class="text-decoration-none">APSA</a>.
         </strong>
-        All rights reserved.
+        @lang('word.all_rights_reserved')
         <!--end::Copyright-->
       </footer>
       <!--end::Footer-->

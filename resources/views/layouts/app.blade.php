@@ -1,15 +1,29 @@
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ckb']) ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ckb', 'ku']) ? 'rtl' : 'ltr' }}">
 <!--begin::Head-->
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Donation</title>
+    {{-- In <title> --}}
+    <title>{{ \App\Models\settings_table::get('site_name', 'Blood Bank') }}</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#b91c1c">
+
+    {{-- Apple / iOS --}}
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/ios/180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/ios/152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/ios/167.png">
+
+    {{-- Favicon fallback --}}
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/android/launchericon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/android/launchericon-192x192.png">
+    {{-- In <meta name="description"> --}}
+    <meta name="description"
+        content="{{ \App\Models\settings_table::get('site_description', 'Blood Bank Management System') }}" />
     <!--begin::Primary Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="title" content="Bloody " />
     <meta name="author" content="ColorlibHQ" />
-    <meta name="description" content="Bloody App for Blood donation system " />
     <meta name="keywords"
         content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard" />
     <!--end::Primary Meta Tags-->
@@ -27,10 +41,10 @@
         integrity="sha256-9kPW/n5nn53j4WMRYAxe9c1rCY96Oogo/MKSVdKzPmI=" crossorigin="anonymous" />
     <!--end::Third Party Plugin(Bootstrap Icons)-->
     <!--begin::Required Plugin(AdminLTE)-->
-    @if (app()->getLocale() === 'ar' || app()->getLocale() === 'ckb')
-        <link rel="stylesheet" href="../../dist/css/adminlte.rtl.css" />
-    @else
+    @if (app()->getLocale() === 'en')
         <link rel="stylesheet" href="../../dist/css/adminlte.css" />
+    @else
+        <link rel="stylesheet" href="../../dist/css/adminlte.rtl.css" />
     @endif
     <!--end::Required Plugin(AdminLTE)-->
     <!-- apexcharts -->
@@ -45,27 +59,31 @@
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <!--begin::App Wrapper-->
-    <div class="app-wrapper">
-        <!--begin::Header-->
-        <nav class="app-header navbar navbar-expand bg-body">
-            <!--begin::Container-->
-            <div class="container-fluid">
-                <!--begin::Start Navbar Links-->
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
-                            <i class="bi bi-list"></i>
-                        </a>
-                    </li>
-                    <li class="nav-item d-none d-md-block"><a href="{{ route('home') }}"
-                            class="nav-link">@lang('word.home') </a></li>
-                    <li class="nav-item d-none d-md-block"><a href="#" class="nav-link">@lang('word.Contact')</a></li>
-                </ul>
-                <!--end::Start Navbar Links-->
-                <!--begin::End Navbar Links-->
-                <ul class="navbar-nav ms-auto">
+    <livewire:users.chatbot></livewire:users.chatbot>
 
-                    @auth
+    @auth
+        <div class="app-wrapper">
+            <!--begin::Header-->
+            <nav class="app-header navbar navbar-expand bg-body">
+                <!--begin::Container-->
+                <div class="container-fluid">
+                    <!--begin::Start Navbar Links-->
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                                <i class="bi bi-list"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item d-none d-md-block"><a href="{{ route('home') }}"
+                                class="nav-link">@lang('word.home') </a></li>
+                        <li class="nav-item d-none d-md-block"><a href="{{ route('userposts') }}"
+                                class="nav-link">@lang('word.posts')</a></li>
+                    </ul>
+                    <!--end::Start Navbar Links-->
+                    <!--begin::End Navbar Links-->
+                    <ul class="navbar-nav ms-auto">
+
+
 
                         <!--begin::Navbar Search-->
                         {{-- <li class="nav-item">
@@ -74,156 +92,35 @@
                        </a>
                         </li> --}}
                         <!--end::Navbar Search-->
-                        <!--begin::Messages Dropdown Menu-->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link" data-bs-toggle="dropdown" href="#">
-                                <i class="bi bi-chat-text"></i>
-                                <span class="navbar-badge badge text-bg-danger">3</span>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                                <a href="#" class="dropdown-item">
-                                    <!--begin::Message-->
-                                    <div class="d-flex">
-                                        <div class="flex-shrink-0">
-                                            <img src="../../dist/assets/img/user1-128x128.jpg" alt="User Avatar"
-                                                class="img-size-50 rounded-circle me-3" />
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h3 class="dropdown-item-title">
-                                                Brad Diesel
-                                                <span class="float-end fs-7 text-danger"><i
-                                                        class="bi bi-star-fill"></i></span>
-                                            </h3>
-                                            <p class="fs-7">Call me whenever you can...</p>
-                                            <p class="fs-7 text-secondary">
-                                                <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <!--end::Message-->
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item">
-                                    <!--begin::Message-->
-                                    <div class="d-flex">
-                                        <div class="flex-shrink-0">
-                                            <img src="../../dist/assets/img/user8-128x128.jpg" alt="User Avatar"
-                                                class="img-size-50 rounded-circle me-3" />
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h3 class="dropdown-item-title">
-                                                John Pierce
-                                                <span class="float-end fs-7 text-secondary">
-                                                    <i class="bi bi-star-fill"></i>
-                                                </span>
-                                            </h3>
-                                            <p class="fs-7">I got your message bro</p>
-                                            <p class="fs-7 text-secondary">
-                                                <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <!--end::Message-->
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item">
-                                    <!--begin::Message-->
-                                    <div class="d-flex">
-                                        <div class="flex-shrink-0">
-                                            <img src="../../dist/assets/img/user3-128x128.jpg" alt="User Avatar"
-                                                class="img-size-50 rounded-circle me-3" />
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <h3 class="dropdown-item-title">
-                                                Nora Silvester
-                                                <span class="float-end fs-7 text-warning">
-                                                    <i class="bi bi-star-fill"></i>
-                                                </span>
-                                            </h3>
-                                            <p class="fs-7">The subject goes here</p>
-                                            <p class="fs-7 text-secondary">
-                                                <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <!--end::Message-->
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
-                            </div>
-                        </li>
-                        <!--end::Messages Dropdown Menu-->
                         <!--begin::Notifications Dropdown Menu-->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link" data-bs-toggle="dropdown" href="#">
-                                <i class="bi bi-bell-fill"></i>
-                                <span class="navbar-badge badge text-bg-warning">15</span>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                                <span class="dropdown-item dropdown-header">15 Notifications</span>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item">
-                                    <i class="bi bi-envelope me-2"></i> 4 new messages
-                                    <span class="float-end text-secondary fs-7">3 mins</span>
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item">
-                                    <i class="bi bi-people-fill me-2"></i> 8 friend requests
-                                    <span class="float-end text-secondary fs-7">12 hours</span>
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item">
-                                    <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-                                    <span class="float-end text-secondary fs-7">2 days</span>
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
-                            </div>
-                        </li>
+                        <livewire:users.usersnotificatnibil></livewire:users.usersnotificatnibil>
+
                         <!--end::Notifications Dropdown Menu-->
-                        <!--begin::Fullscreen Toggle-->
-                        {{-- <li class="nav-item">
-                        <a class="nav-link" href="#" data-lte-toggle="fullscreen">
-                        <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
-                        <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
-                        </a>
-                         </li> --}}
-                        <!--end::Fullscreen Toggle-->
+
                         <livewire:users.profilenav> </livewire:users.profilenav>
 
-                    @endauth
-                    @guest
-                        <li>
-                            <a href="{{ route('userlogin') }}" type="button"
-                                class="btn btn-outline-primary btn-lg">@lang('word.login')</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('userlregister') }}" type="button"
-                                class="btn btn-outline-primary btn-lg ms-2">@lang('word.register')</a>
-                        </li>
-                    @endguest
-                </ul>
-                <!--end::End Navbar Links-->
-            </div>
-            <!--end::Container-->
-        </nav>
+
+
+                    </ul>
+                    <!--end::End Navbar Links-->
+                </div>
+                <!--end::Container-->
+            </nav>
+        @endauth
         <!--end::Header-->
         <!--begin::Sidebar-->
         @auth
-            <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+            <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="body">
                 <!--begin::Sidebar Brand-->
                 <div class="sidebar-brand">
-                    <!--begin::Brand Link-->
-                    <a href="./index.html" class="brand-link">
-                        <!--begin::Brand Image-->
-                        <img src="{{ asset('dist/assets/img/logo1.png') }}" alt="Bloody Logo"
+                    <a href="" class="brand-link">
+                        <img src="{{ asset('dist/assets/img/logo1.png') }}"
+                            alt="{{ \App\Models\settings_table::get('site_name') }}"
                             class="brand-image opacity-75 rounded-circle shadow" />
-                        <!--end::Brand Image-->
-                        <!--begin::Brand Text-->
-                        <span class="brand-text fw-light">Bloody</span>
-                        <!--end::Brand Text-->
+                        <span class="brand-text fw-light">
+                            {{ \App\Models\settings_table::get('site_name', 'Bloody') }}
+                        </span>
                     </a>
-                    <!--end::Brand Link-->
                 </div>
                 <!--end::Sidebar Brand-->
                 <!--begin::Sidebar Wrapper-->
@@ -232,6 +129,18 @@
                         <!--begin::Sidebar Menu-->
                         <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu"
                             data-accordion="false">
+                            <li class="nav-item">
+                                <a href="{{ route('userhome') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-palette"></i>
+                                    <p>@lang('word.home')</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('userposts') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-palette"></i>
+                                    <p>@lang('word.posts')</p>
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a href="#" class="nav-link ">
                                     <i class="nav-icon bi bi-translate my-1"></i>
@@ -243,21 +152,32 @@
                                 <ul class="nav nav-treeview">
                                     <li class="nav-item">
                                         <a href="/set/lang/ckb" class="nav-link">
-                                            <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}" alt="Kurdistan Flag"
+                                            <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}"
+                                                alt="{{ __('word.kurdistan_flag') }}"
                                                 style="width:20px; height:auto; margin-right:5px;">
                                             @lang('word.kurdish')
                                         </a>
                                     </li>
                                     <li class="nav-item">
+                                        <a href="/set/lang/ku" class="nav-link">
+                                            <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}"
+                                                alt="{{ __('word.kurdistan_flag') }}"
+                                                style="width:20px; height:auto; margin-right:5px;">
+                                            @lang('word.kurdish_su')
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
                                         <a href="/set/lang/ar" class="nav-link">
-                                            <img src="{{ asset('dist/Flag_of_Saudi_Arabia.png') }}" alt="SA Flag"
+                                            <img src="{{ asset('dist/Flag_of_Saudi_Arabia.png') }}"
+                                                alt="{{ __('word.sa_flag') }}"
                                                 style="width:20px; height:auto; margin-right:5px;">
                                             @lang('word.arabic')
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="/set/lang/en" class="nav-link">
-                                            <img src="{{ asset('dist/Flag_of_the_United_States.svg') }}" alt="USA Flag"
+                                            <img src="{{ asset('dist/Flag_of_the_United_States.svg') }}"
+                                                alt="{{ __('word.usa_flag') }}"
                                                 style="width:25px; height:auto; margin-right:5px;">
                                             @lang('word.english')
                                         </a>
@@ -269,7 +189,7 @@
                                 <a href="#" class="nav-link">
                                     <i class="nav-icon bi bi-circle-half my-1"></i>
                                     <p>
-                                        Mode
+                                        @lang('word.mode')
                                         <i class="nav-arrow bi bi-chevron-right"></i>
                                     </p>
                                 </a>
@@ -277,19 +197,19 @@
                                     <li class="nav-item">
                                         <a href="#" class="nav-link" data-bs-theme-value="light">
                                             <i class="nav-icon bi bi-sun-fill"></i>
-                                            Light
+                                            @lang('word.light')
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="#" class="nav-link" data-bs-theme-value="dark">
                                             <i class="nav-icon bi bi-moon-fill"></i>
-                                            Dark
+                                            @lang('word.dark')
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a href="#" class="nav-link" data-bs-theme-value="auto">
                                             <i class="nav-icon bi bi-circle-half"></i>
-                                            Auto
+                                            @lang('word.auto')
                                         </a>
                                     </li>
                                 </ul>
@@ -297,7 +217,20 @@
                             <li class="nav-item">
                                 <a href="{{ route('userhospitals') }}" class="nav-link">
                                     <i class="nav-icon bi bi-palette"></i>
-                                    <p>Hospitals</p>
+                                    <p>@lang('word.hospitals')</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('useravusers') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-palette"></i>
+                                    <p>@lang('word.emergency_donors')</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('usercontact') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-palette"></i>
+                                    <p>@lang('word.contact_us')</p>
                                 </a>
                             </li>
                             {{-- 
@@ -316,13 +249,13 @@
                   <li class="nav-item">
                     <a href="./widgets/small-box.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Small Box</p>
+                      <p>@lang('word.small_box')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./widgets/info-box.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>info Box</p>
+                      <p>@lang('word.info_box')</p>
                     </a>
                   </li>
                   <li class="nav-item">
@@ -337,7 +270,7 @@
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-clipboard-fill"></i>
                   <p>
-                    Layout Options
+                    @lang('word.layout_options')
                     <span class="nav-badge badge text-bg-secondary me-3">6</span>
                     <i class="nav-arrow bi bi-chevron-right"></i>
                   </p>
@@ -346,61 +279,61 @@
                   <li class="nav-item">
                     <a href="./layout/unfixed-sidebar.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Default Sidebar</p>
+                      <p>@lang('word.default_sidebar')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/fixed-sidebar.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Fixed Sidebar</p>
+                      <p>@lang('word.fixed_sidebar')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/fixed-header.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Fixed Header</p>
+                      <p>@lang('word.fixed_header')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/fixed-footer.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Fixed Footer</p>
+                      <p>@lang('word.fixed_footer')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/fixed-complete.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Fixed Complete</p>
+                      <p>@lang('word.fixed_complete')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/layout-custom-area.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Layout <small>+ Custom Area </small></p>
+                      <p>Layout <small>@lang('word.custom_area') </small></p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/sidebar-mini.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Sidebar Mini</p>
+                      <p>@lang('word.sidebar_mini')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/collapsed-sidebar.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Sidebar Mini <small>+ Collapsed</small></p>
+                      <p>@lang('word.sidebar_mini') <small>@lang('word.collapsed')</small></p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/logo-switch.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Sidebar Mini <small>+ Logo Switch</small></p>
+                      <p>@lang('word.sidebar_mini') <small>@lang('word.logo_switch')</small></p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./layout/layout-rtl.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Layout RTL</p>
+                      <p>@lang('word.layout_rtl')</p>
                     </a>
                   </li>
                 </ul>
@@ -409,7 +342,7 @@
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-tree-fill"></i>
                   <p>
-                    UI Elements
+                    @lang('word.ui_elements')
                     <i class="nav-arrow bi bi-chevron-right"></i>
                   </p>
                 </a>
@@ -446,7 +379,7 @@
                   <li class="nav-item">
                     <a href="./forms/general.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>General Elements</p>
+                      <p>@lang('word.general_elements')</p>
                     </a>
                   </li>
                 </ul>
@@ -463,7 +396,7 @@
                   <li class="nav-item">
                     <a href="./tables/simple.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Simple Tables</p>
+                      <p>@lang('word.simple_tables')</p>
                     </a>
                   </li>
                 </ul>
@@ -482,7 +415,7 @@
                     <a href="#" class="nav-link">
                       <i class="nav-icon bi bi-box-arrow-in-right"></i>
                       <p>
-                        Version 1
+                        @lang('word.version_1')
                         <i class="nav-arrow bi bi-chevron-right"></i>
                       </p>
                     </a>
@@ -505,7 +438,7 @@
                     <a href="#" class="nav-link">
                       <i class="nav-icon bi bi-box-arrow-in-right"></i>
                       <p>
-                        Version 2
+                        @lang('word.version_2')
                         <i class="nav-arrow bi bi-chevron-right"></i>
                       </p>
                     </a>
@@ -548,7 +481,7 @@
               <li class="nav-item">
                 <a href="./docs/color-mode.html" class="nav-link">
                   <i class="nav-icon bi bi-star-half"></i>
-                  <p>Color Mode</p>
+                  <p>@lang('word.color_mode')</p>
                 </a>
               </li>
               <li class="nav-item">
@@ -563,13 +496,13 @@
                   <li class="nav-item">
                     <a href="./docs/components/main-header.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Main Header</p>
+                      <p>@lang('word.main_header')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="./docs/components/main-sidebar.html" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Main Sidebar</p>
+                      <p>@lang('word.main_sidebar')</p>
                     </a>
                   </li>
                 </ul>
@@ -594,13 +527,13 @@
               <li class="nav-item">
                 <a href="./docs/browser-support.html" class="nav-link">
                   <i class="nav-icon bi bi-browser-edge"></i>
-                  <p>Browser Support</p>
+                  <p>@lang('word.browser_support')</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="./docs/how-to-contribute.html" class="nav-link">
                   <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
-                  <p>How To Contribute</p>
+                  <p>@lang('word.how_to_contribute')</p>
                 </a>
               </li>
               <li class="nav-item">
@@ -615,18 +548,18 @@
                   <p>License</p>
                 </a>
               </li>
-              <li class="nav-header">MULTI LEVEL EXAMPLE</li>
+              <li class="nav-header">@lang('word.multi_level_example')</li>
               <li class="nav-item">
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-circle-fill"></i>
-                  <p>Level 1</p>
+                  <p>@lang('word.level_1')</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-circle-fill"></i>
                   <p>
-                    Level 1
+                    @lang('word.level_1')
                     <i class="nav-arrow bi bi-chevron-right"></i>
                   </p>
                 </a>
@@ -634,14 +567,14 @@
                   <li class="nav-item">
                     <a href="#" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Level 2</p>
+                      <p>@lang('word.level_2')</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="#" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
                       <p>
-                        Level 2
+                        @lang('word.level_2')
                         <i class="nav-arrow bi bi-chevron-right"></i>
                       </p>
                     </a>
@@ -649,19 +582,19 @@
                       <li class="nav-item">
                         <a href="#" class="nav-link">
                           <i class="nav-icon bi bi-record-circle-fill"></i>
-                          <p>Level 3</p>
+                          <p>@lang('word.level_3')</p>
                         </a>
                       </li>
                       <li class="nav-item">
                         <a href="#" class="nav-link">
                           <i class="nav-icon bi bi-record-circle-fill"></i>
-                          <p>Level 3</p>
+                          <p>@lang('word.level_3')</p>
                         </a>
                       </li>
                       <li class="nav-item">
                         <a href="#" class="nav-link">
                           <i class="nav-icon bi bi-record-circle-fill"></i>
-                          <p>Level 3</p>
+                          <p>@lang('word.level_3')</p>
                         </a>
                       </li>
                     </ul>
@@ -669,7 +602,7 @@
                   <li class="nav-item">
                     <a href="#" class="nav-link">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Level 2</p>
+                      <p>@lang('word.level_2')</p>
                     </a>
                   </li>
                 </ul>
@@ -677,7 +610,7 @@
               <li class="nav-item">
                 <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-circle-fill"></i>
-                  <p>Level 1</p>
+                  <p>@lang('word.level_1')</p>
                 </a>
               </li>
               <li class="nav-header">LABELS</li>
@@ -719,16 +652,16 @@
         <!--end::App Main-->
         <!--begin::Footer-->
         <footer class="app-footer">
-            <!--begin::To the end-->
-            <div class="float-end d-none d-sm-inline">Anything you want</div>
-            <!--end::To the end-->
-            <!--begin::Copyright-->
+            <div class="float-end d-none d-sm-inline">
+                {{ \App\Models\settings_table::get('site_name', 'Bloody') }}
+            </div>
             <strong>
-                Copyright &copy; 2025-2026&nbsp;
-                <a href="#" class="text-decoration-none">APSA</a>.
+                @lang('word.copyright_copyright_2025_2026_nbsp')
+                <a href="{{ \App\Models\settings_table::get('facebook_url', '#') }}" class="text-decoration-none">
+                    {{ \App\Models\settings_table::get('site_name', 'APSA') }}
+                </a>.
             </strong>
-            All rights reserved.
-            <!--end::Copyright-->
+            @lang('word.all_rights_reserved')
         </footer>
         <!--end::Footer-->
     </div>
@@ -846,7 +779,7 @@
 
             // Keep audio reference
             const audio = new Audio(soundPath);
-            audio.play().catch(err => console.error("Audio failed:", err));
+            audio.play().catch(err => console.error(@json(__('word.audio_failed')), err));
 
             Swal.fire({
                 title: event.detail.title,
@@ -865,6 +798,43 @@
                 }
             });
         });
+    </script>
+    {{-- sw notification --}}
+    <script>
+        const publicVapidKey = "{{ config('webpush.vapid.public_key') }}";
+
+        async function subscribeToPush() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+            const reg = await navigator.serviceWorker.register('/sw.js');
+            await navigator.serviceWorker.ready;
+
+            let subscription = await reg.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(publicVapidKey)
+                });
+            }
+
+            await fetch('/push/subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify(subscription)
+            });
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+            const rawData = atob(base64);
+            return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+        }
+
+        subscribeToPush();
     </script>
     {{-- dark mode --}}
     <script>
@@ -977,6 +947,21 @@
         });
     </script>
     <!--end::Script-->
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let slides = document.querySelectorAll('.bb-slide');
+            let index = 0;
+
+            setInterval(() => {
+                slides[index].classList.remove('active');
+                index = (index + 1) % slides.length;
+                slides[index].classList.add('active');
+            }, 3500);
+        });
+    </script>
+    {{-- end main page --}}
 </body>
 <!--end::Body-->
 

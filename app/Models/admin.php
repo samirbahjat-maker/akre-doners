@@ -9,7 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use function Pest\Laravel\swap;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class admin extends Authenticatable
+class Admin extends Authenticatable
 {
 use HasFactory;
     

@@ -47,8 +47,8 @@ class AdminNotifications extends Component
             $this->dispatch(
                 'alert',
                 type: 'warning',
-                title: 'New request!',
-                text: 'New recipient request received!',
+                title: __('word.new_request'),
+                text: __('word.new_recipient_request_received'),
                 icon: 'warning',
                 position: 'center',
                 timer: 8000

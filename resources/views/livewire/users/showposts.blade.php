@@ -777,17 +777,159 @@
         }
     </style>
 
+
+    <style>
+        .fb-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1055;
+            background: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: flex-end;
+            /* ← bottom */
+            justify-content: center;
+            animation: fbFadeIn .18s ease both;
+        }
+
+        @keyframes fbFadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .fb-modal {
+            background: var(--fb-bg);
+            border-radius: 16px 16px 0 0;
+            width: 100%;
+            max-width: 860px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, .3);
+            animation: fbSlideUp .28s cubic-bezier(.34, 1.2, .64, 1) both;
+            overflow: hidden;
+        }
+
+        /* tablet */
+        @media (max-width: 768px) {
+            .fb-modal {
+                max-width: 100%;
+                max-height: 88vh;
+                border-radius: 12px 12px 0 0;
+            }
+        }
+
+        /* mobile */
+        @media (max-width: 480px) {
+            .fb-modal {
+                max-height: 95vh;
+                border-radius: 10px 10px 0 0;
+            }
+        }
+
+        @keyframes fbSlideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .fb-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--fb-border);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--fb-text);
+            flex-shrink: 0;
+        }
+
+        /* drag handle */
+        .fb-modal-handle {
+            width: 36px;
+            height: 4px;
+            background: var(--fb-border);
+            border-radius: 4px;
+            margin: 10px auto 0;
+            flex-shrink: 0;
+        }
+
+        .fb-modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: var(--fb-bg2);
+            color: var(--fb-muted);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s;
+        }
+
+        .fb-modal-close:hover {
+            background: var(--fb-hover);
+        }
+
+        .fb-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column-reverse;
+            /* ← newest at bottom, scroll from bottom */
+        }
+
+        .fb-modal-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px 14px;
+            border-top: 1px solid var(--fb-border);
+            flex-shrink: 0;
+            background: var(--fb-bg);
+        }
+
+        .fb-modal-input {
+            flex: 1;
+            background: var(--fb-input-bg);
+            border: none;
+            border-radius: 20px;
+            padding: 9px 14px;
+            font-size: 14px;
+            outline: none;
+            color: var(--fb-text);
+        }
+
+        .fb-modal-input::placeholder {
+            color: var(--fb-muted);
+        }
+    </style>
+
+    {{-- ── Posts ── --}}
     @foreach ($posts as $post)
         @php
-            $allComments = $post->comments;
-            $first = $allComments->sortBy('created_at')->first();
-            $rest = $allComments->filter(fn($c) => !$first || $c->id !== $first->id)->sortBy('created_at')->values();
-            $ordered = $first ? collect([$first])->concat($rest) : $rest;
-            $firstFive = $ordered->take(1);
-            $remaining = $ordered->slice(1)->values();
-            $hasMore = $remaining->count() > 0;
+            $allComments = $post->comments->sortBy('created_at')->values();
+            $previewTwo = $allComments->take(2);
+            $totalCount = $allComments->count();
+            $first = $allComments->first();
         @endphp
-        <div class="fb-card">
+
+        <div class="fb-card" wire:key="post-{{ $post->id }}">
 
             {{-- Header --}}
             <div class="fb-card-header">
@@ -891,7 +1033,7 @@
                     <span class="rb-icon">👍</span>
                     <span class="fb-react-count">
                         {{ $post->reactions->where('type', 'like')->count() ?: '' }}
-                        <span class="d-none d-sm-inline">Like</span>
+                        <span class="d-none d-sm-inline">@lang('word.like')</span>
                     </span>
                 </button>
 
@@ -900,7 +1042,7 @@
                     <span class="rb-icon">👎</span>
                     <span class="fb-react-count">
                         {{ $post->reactions->where('type', 'hate')->count() ?: '' }}
-                        <span class="d-none d-sm-inline">Dislike</span>
+                        <span class="d-none d-sm-inline">@lang('word.dislike')</span>
                     </span>
                 </button>
 
@@ -909,134 +1051,52 @@
                     <span class="rb-icon">❤️</span>
                     <span class="fb-react-count">
                         {{ $post->reactions->where('type', 'love')->count() ?: '' }}
-                        <span class="d-none d-sm-inline">Love</span>
+                        <span class="d-none d-sm-inline">@lang('word.love')</span>
                     </span>
                 </button>
 
-                <button wire:click="toggleComment({{ $post->id }})" class="fb-comment-toggle">
+                {{-- Comment button → opens modal --}}
+                <button wire:click="openModal({{ $post->id }})" class="fb-comment-toggle">
                     <span style="font-size:20px;">💬</span>
                     <span class="fb-react-count">
-                        {{ $post->comments->count() ?: '' }}
-                        <span class="d-none d-sm-inline">Comment</span>
+                        {{ $totalCount ?: '' }}
+                        <span class="d-none d-sm-inline">@lang('word.comment')</span>
                     </span>
                 </button>
             </div>
 
-            {{-- Comment input --}}
-            @if ($activeCommentPostId === $post->id)
-                <div class="fb-comment-box">
-                    <form wire:submit.prevent="addComment({{ $post->id }})" class="fb-comment-input-row">
-                        <input type="text" wire:model.defer="commentContent" class="fb-comment-input"
-                            placeholder="Write a comment…">
-                        <button type="submit" class="fb-send-btn">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                            </svg>
-                        </button>
-                    </form>
+            {{-- ── 2 comment preview ── --}}
+            @if ($totalCount > 0)
+                <div class="fb-comments-list" style="padding-bottom:4px;">
+
+                  @foreach ($previewTwo as $comment)
+    @php $userimage = $comment->user->img_path ? 'storage/'.$comment->user->img_path : 'cars/default.jpg'; @endphp
+    <div class="fb-comment-item" wire:key="preview-comment-{{ $comment->id }}">
+        <img src="{{ asset($userimage) }}" class="fb-comment-avatar" alt="Avatar">
+        <div style="flex:1;min-width:0;">
+            <div class="fb-comment-bubble">
+                <div class="fb-comment-name">
+                    {{ $comment->user->name }}
+                    @if ($first && $comment->id === $first->id)
+                        <span class="fb-new-badge">@lang('word.first')</span>
+                    @endif
                 </div>
-            @endif
+                <div class="fb-comment-text">{{ $comment->content }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:3px;margin-left:6px;">
+                <span class="fb-comment-time">{{ $comment->created_at->diffForHumans() }}</span>
+            </div>
+        </div>
+    </div>
+@endforeach
 
-            {{-- Comments --}}
-            @if ($allComments->count())
-                <div class="fb-comments-list">
-
-                    {{-- First 5 comments --}}
-                    @foreach ($firstFive as $i => $comment)
-                        @php
-                            $userimage = $comment->user->img_path
-                                ? 'storage/' . $comment->user->img_path
-                                : 'cars/default.jpg';
-                        @endphp
-                        <div class="fb-comment-item">
-                            <img src="{{ asset($userimage) }}" class="fb-comment-avatar" alt="Avatar"
-                                data-bs-toggle="modal" data-bs-target="#imgMod{{ $comment->id }}">
-                            <div style="flex:1;min-width:0;">
-                                @if ($editingCommentId === $comment->id)
-                                    <input type="text" wire:model.defer="editingContent" class="fb-edit-input">
-                                    <div class="fb-edit-actions">
-                                        <button wire:click="updateComment" class="fb-edit-save">Save</button>
-                                        <button wire:click="$set('editingCommentId', null)"
-                                            class="fb-edit-cancel">Cancel</button>
-                                    </div>
-                                @else
-                                    <div class="fb-comment-bubble">
-                                        <div class="fb-comment-name">
-                                            {{ $comment->user->name }}
-                                            @if ($first && $comment->id === $first->id)
-                                                <span class="fb-new-badge">First</span>
-                                            @endif
-                                        </div>
-                                        <div class="fb-comment-text">{{ $comment->content }}</div>
-                                    </div>
-                                    <div
-                                        style="display:flex;align-items:center;gap:12px;margin-top:3px;margin-left:6px;">
-                                        <span
-                                            class="fb-comment-time">{{ $comment->created_at->diffForHumans() }}</span>
-                                        @if ($comment->user_id === Auth::id())
-                                            <button wire:click="editComment({{ $comment->id }})"
-                                                class="fb-comment-act-btn">Edit</button>
-                                            <button wire:click="deleteComment({{ $comment->id }})"
-                                                class="fb-comment-act-btn danger">Delete</button>
-                                        @endif
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-
-                    {{-- Hidden remaining comments --}}
-                    @if ($hasMore)
-                        <div id="more-{{ $post->id }}" style="display:none;">
-                            @foreach ($remaining as $comment)
-                                @php $userimage = $comment->user->img_path ? 'storage/'.$comment->user->img_path : 'cars/default.jpg'; @endphp
-                                <div class="fb-comment-item">
-                                    <img src="{{ asset($userimage) }}" class="fb-comment-avatar" alt="Avatar"
-                                        data-bs-toggle="modal" data-bs-target="#imgMod{{ $comment->id }}">
-                                    <div style="flex:1;min-width:0;">
-                                        @if ($editingCommentId === $comment->id)
-                                            <input type="text" wire:model.defer="editingContent"
-                                                class="fb-edit-input">
-                                            <div class="fb-edit-actions">
-                                                <button wire:click="updateComment" class="fb-edit-save">Save</button>
-                                                <button wire:click="$set('editingCommentId', null)"
-                                                    class="fb-edit-cancel">Cancel</button>
-                                            </div>
-                                        @else
-                                            <div class="fb-comment-bubble">
-                                                <div class="fb-comment-name">{{ $comment->user->name }}</div>
-                                                <div class="fb-comment-text">{{ $comment->content }}</div>
-                                            </div>
-                                            <div
-                                                style="display:flex;align-items:center;gap:12px;margin-top:3px;margin-left:6px;">
-                                                <span
-                                                    class="fb-comment-time">{{ $comment->created_at->diffForHumans() }}</span>
-                                                @if ($comment->user_id === Auth::id())
-                                                    <button wire:click="editComment({{ $comment->id }})"
-                                                        class="fb-comment-act-btn">Edit</button>
-                                                    <button wire:click="deleteComment({{ $comment->id }})"
-                                                        class="fb-comment-act-btn danger">Delete</button>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <button class="fb-show-more" id="showmore-{{ $post->id }}"
-                            onclick="fbShowMore({{ $post->id }})">
-                            <svg style="width:18px;height:18px;fill:currentColor;" viewBox="0 0 24 24">
-                                <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
-                            </svg>
-                            View {{ $remaining->count() }} more comment{{ $remaining->count() > 1 ? 's' : '' }}
-                        </button>
-                        <button class="fb-show-more" id="showless-{{ $post->id }}" style="display:none;"
-                            onclick="fbShowLess({{ $post->id }})">
-                            <svg style="width:18px;height:18px;fill:currentColor;" viewBox="0 0 24 24">
-                                <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
-                            </svg>
-                            Show less
+                    {{-- View all link --}}
+                    @if ($totalCount > 2)
+                        <button wire:click="openModal({{ $post->id }})"
+                            style="background:none;border:none;padding:2px 0 8px 40px;font-size:13px;font-weight:600;color:var(--fb-muted);cursor:pointer;transition:color .15s;"
+                            onmouseover="this.style.color='var(--fb-blue)'"
+                            onmouseout="this.style.color='var(--fb-muted)'">
+                            @lang('word.view_all') {{ $totalCount }} @lang('word.comments') →
                         </button>
                     @endif
 
@@ -1046,7 +1106,7 @@
         </div>
 
         {{-- Avatar modals --}}
-        @foreach ($allComments as $comment)
+        @foreach ($post->comments as $comment)
             @php $userimage = $comment->user->img_path ? 'storage/'.$comment->user->img_path : 'cars/default.jpg'; @endphp
             <div class="modal fade" id="imgMod{{ $comment->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -1061,10 +1121,106 @@
 
     @endforeach
 
+    {{-- ══════════════════════════════════════════
+         Facebook-style Comments Modal
+    ══════════════════════════════════════════ --}}
+    @if ($modalPostId)
+        @php
+            $modalPost = $posts->firstWhere('id', $modalPostId);
+            $modalComments = $modalPost?->comments->sortByDesc('created_at')->values();
+            $modalFirst = $modalPost?->comments->sortBy('created_at')->first();
+        @endphp
+
+        <div class="fb-modal-backdrop" wire:click.self="closeModal" 
+    data-wire-id="{{ $__livewire->getId() }}" >
+            <div class="fb-modal">
+
+                {{-- Drag handle --}}
+                <div class="fb-modal-handle"></div>
+
+                {{-- Header --}}
+                <div class="fb-modal-header">
+                    <span>
+                        {{ $modalPost?->comments->count() }} @lang('word.comments')
+                    </span>
+                    <button class="fb-modal-close" wire:click="closeModal">✕</button>
+                </div>
+
+                {{-- Comments — newest first visually (column-reverse) --}}
+                <div class="fb-modal-body">
+                  @forelse ($modalComments as $comment)
+    @php $userimage = $comment->user->img_path ? 'storage/'.$comment->user->img_path : 'cars/default.jpg'; @endphp
+    <div class="fb-comment-item" wire:key="modal-comment-{{ $comment->id }}" style="margin-bottom:10px;">
+        <img src="{{ asset($userimage) }}" class="fb-comment-avatar" alt="Avatar">
+        <div style="flex:1;min-width:0;">
+            @if ($editingCommentId === $comment->id)
+                <input type="text" wire:model.defer="editingContent" class="fb-edit-input">
+                <div class="fb-edit-actions">
+                    <button wire:click="updateComment" class="fb-edit-save">@lang('word.save')</button>
+                    <button wire:click="$set('editingCommentId', null)" class="fb-edit-cancel">@lang('word.cancel')</button>
+                </div>
+            @else
+                <div class="fb-comment-bubble">
+                    <div class="fb-comment-name">
+                        {{ $comment->user->name }}
+                        @if ($modalFirst && $comment->id === $modalFirst->id)
+                            <span class="fb-new-badge">@lang('word.first')</span>
+                        @endif
+                    </div>
+                    <div class="fb-comment-text">{{ $comment->content }}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;margin-top:3px;margin-left:6px;">
+                    <span class="fb-comment-time">{{ $comment->created_at->diffForHumans() }}</span>
+                    @if ($comment->user_id === Auth::id())
+                        <button wire:click="editComment({{ $comment->id }})" class="fb-comment-act-btn">@lang('word.edit')</button>
+                        <button wire:click="deleteComment({{ $comment->id }})" class="fb-comment-act-btn danger">@lang('word.delete')</button>
+                    @endif
+                </div>
+            @endif
+        </div>
+    </div>
+@empty
+    <div class="text-center py-5" style="color:var(--fb-muted);font-size:14px;">
+        💬 @lang('word.no_comments_yet')
+    </div>
+@endforelse
+                </div>
+
+                {{-- Input --}}
+                <div class="fb-modal-input-row">
+    @php $meImg = Auth::user()->img_path ? 'storage/'.Auth::user()->img_path : 'cars/default.jpg'; @endphp
+    <img src="{{ asset($meImg) }}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="">
+    <input type="text"
+        id="modal-comment-input"
+        class="fb-modal-input"
+        placeholder="{{ __('word.write_a_comment_2') }}"
+        onkeydown="if(event.key==='Enter') fbSubmitComment({{ $modalPostId }})">
+    <button onclick="fbSubmitComment({{ $modalPostId }})" class="fb-send-btn">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+</div>
+
+            </div>
+        </div>
+    @endif
+
+    {{-- keep all existing @push('scripts') block unchanged --}}
+
 
 </div>
 @push('scripts')
     <script>
+   function fbSubmitComment(postId) {
+    const input = document.getElementById('modal-comment-input');
+    const value = input?.value?.trim();
+    if (!value) return;
+    input.value = '';
+
+    const wireId = document.querySelector('[data-wire-id]')?.getAttribute('data-wire-id');
+    if (!wireId) return;
+
+    Livewire.find(wireId).call('addModalComment', postId, value);
+}
         document.addEventListener('livewire:init', () => {
             Livewire.on('firstComment', () => {
                 fbFirstCommentCelebration();
@@ -1243,9 +1399,9 @@
         <div class="fb-first-card" id="fb-first-card">
             <span class="fb-first-trophy">🏆</span>
             <span class="fb-first-rocket">🚀</span>
-            <div class="fb-first-title">You're First!</div>
+            <div class="fb-first-title">@lang('word.you_are_first')</div>
             <div class="fb-first-sub">You left the very first comment<br>on this post. Legend! 🎉</div>
-            <button class="fb-first-btn" onclick="fbDismissFirst()">Awesome!</button>
+            <button class="fb-first-btn" onclick="fbDismissFirst()">@lang('word.awesome')</button>
         </div>
     `;
             document.body.appendChild(overlay);

@@ -8,11 +8,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
+
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable,HasPushSubscriptions;
         const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
         const Cities = ['Erbil','Dohuk','Sulaymaniyah','karkuk'];
         const Duhok_d = ['Dohuk','Zaxo','Amedi','Akre','Semel'];

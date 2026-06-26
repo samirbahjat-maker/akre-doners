@@ -190,7 +190,7 @@
     <div class="meta-row">
         <div class="meta-cell">
             <strong>Generated:</strong>
-            {{ \Carbon\Carbon::now('Asia/Baghdad')->translatedFormat('d F Y \a\t H:i') }}
+            {{ \Carbon\Carbon::now('Asia/Baghdad')->format('d F Y \a\t H:i') }}
         </div>
         <div class="meta-cell right">
             <strong>Period:</strong>

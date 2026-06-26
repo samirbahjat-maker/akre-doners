@@ -49,9 +49,8 @@ class Register extends Component
             if ($this->image) {
                 // Store uploaded image
                 $imagePath = $this->image->store('profile_images', 'public');
-            } else {
-                // ✅ Default image path if none uploaded
-                $imagePath = 'profile_images/nSmr0mWjF7MO2DR96Nq3G0MvNjPxEgMxpNQFfMF1.jpg';
+            } else{
+                $imagePath = 'profile_images/duserimage.jpg';
             }
             Admin::create([
                 'name'        => $this->name,
@@ -64,7 +63,7 @@ class Register extends Component
             ]);
 
             // ✅ Success message
-            session()->flash('success', 'User registered successfully!');
+            session()->flash('success', __('word.user_registered_successfully'));
             return redirect()->route('adminlogin');
         } catch (\Exception $e) {
             // ✅ Error message

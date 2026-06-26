@@ -13,5 +13,5 @@
         <!--end::Row-->
 
         <!--end::Container-->
-        </div>
+    </main>
     @endsection

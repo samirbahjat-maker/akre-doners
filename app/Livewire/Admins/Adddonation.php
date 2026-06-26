@@ -8,7 +8,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use App\Models\Blood_inventories;
 use Illuminate\Support\Facades\Storage;
-
+use Milon\Barcode\DNS1D; // Add this import at the top of your controller
+use Picqer\Barcode\BarcodeGeneratorPNG;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use Livewire\Component;
@@ -148,41 +149,70 @@ class Adddonation extends Component
         }
          
     }
-     private function generateSticker(Donation $donation, ?Blood_inventories $inventory = null): string
-    {
-        $dir = storage_path('app/public/stickers');
-        if (!is_dir($dir)) mkdir($dir, 0755, true);
+    
 
-        $filename = "sticker_{$donation->id}_" . now()->format('Ymd_His') . ".pdf";
-        $path     = $dir . '/' . $filename;
 
-        $statusColors = [
-            'collected' => '#27AE60',
-            'testing'   => '#F39C12',
-            'rejected'  => '#C0392B',
-            'stored'    => '#2980B9',
-        ];
 
-        $data = [
-            'donation'     => $donation,
-            'inventory'    => $inventory,
-            'statusColor'  => $statusColors[$donation->status] ?? '#95A5A6',
-            'exDate'       => $inventory ? Carbon::parse($inventory->ex_date)->format('Y-m-d') : 'N/A',
-            'donationDate' => Carbon::parse($donation->donation_date)->format('Y-m-d'),
-            'serial'       => 'SN-' . str_pad($donation->id, 5, '0', STR_PAD_LEFT)
-                . '-' . now()->format('Ymd'),
-        ];
+private function generateSticker(Donation $donation, ?Blood_inventories $inventory = null): string
+{
+    $dir = storage_path('app/public/stickers');
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
 
-        $pdf = Pdf::loadView('stickers.donation-sticker', $data)
-            ->setPaper([0, 0, 226.77, 141.73], 'portrait'); // 80×50 mm
+    $filename = "sticker_{$donation->id}_" . now()->format('Ymd_His') . ".pdf";
+    $path     = $dir . '/' . $filename;
 
-        file_put_contents($path, $pdf->output());
+    $statusColors = [
+        'collected' => '#27AE60',
+        'testing'   => '#F39C12',
+        'rejected'  => '#C0392B',
+        'stored'    => '#2980B9',
+    ];
 
-        return asset('storage/stickers/' . $filename);
-    }
+    $serial      = 'SN-' . str_pad($donation->id, 5, '0', STR_PAD_LEFT) . '-' . now()->format('Ymd');
+    $generator   = new \Picqer\Barcode\BarcodeGeneratorHTML();
+    $barcodeHtml = $generator->getBarcode($serial, $generator::TYPE_CODE_128, 1, 35);
+
+    $data = [
+        'donation'     => $donation,
+        'inventory'    => $inventory,
+        'statusColor'  => $statusColors[$donation->status] ?? '#95A5A6',
+        'donationDate' => Carbon::parse($donation->donation_date)->format('Y-m-d'),
+        'exDate'       => Carbon::parse($donation->donation_date)->addDays(30)->format('Y-m-d'),
+        'serial'       => $serial,
+        'barcodeHtml'  => $barcodeHtml,
+    ];
+
+    // Force exact canvas size via dompdf options
+    // 60mm × 40mm in points: 1pt = 0.352778mm
+    // 60mm / 0.352778 = 170.08pt
+    // 40mm / 0.352778 = 113.39pt
+    $pdf = Pdf::loadView('stickers.donation-sticker', $data)
+        ->getDomPDF()
+        ->set_option('dpi', 96)
+        ->set_option('default_paper_size', 'custom');
+
+    // Use the Dompdf instance directly for custom paper
+    $dompdf = new \Dompdf\Dompdf([
+        'dpi'                          => 96,
+        'default_paper_size'           => 'custom',
+        'default_paper_orientation'    => 'landscape',
+        'isRemoteEnabled'              => false,
+    ]);
+
+    $html = view('stickers.donation-sticker', $data)->render();
+    $dompdf->loadHtml($html, 'UTF-8');
+    $dompdf->setPaper([0, 0, 170.08, 113.39]);
+    $dompdf->render();
+
+    file_put_contents($path, $dompdf->output());
+
+    return asset('storage/stickers/' . $filename);
+}
+
 
     public function render()
     {
         return view('livewire.admins.adddonation');
     }
 }
+

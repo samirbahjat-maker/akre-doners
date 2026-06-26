@@ -266,7 +266,7 @@ new class extends Component {
             @if ($showVerificationStep)
                 <div class="space-y-6">
                     <div class="flex flex-col items-center space-y-3">
-                        <input type="text" name="code" class="form-control" placeholder="Enter OTP" />
+                        <input type="text" name="code" class="form-control" placeholder="{{ __('word.enter_otp') }}" />
                         @error('code')
                             <flux:text color="red">
                                 {{ $message }}
@@ -343,7 +343,7 @@ new class extends Component {
                                     this.copied = true;
                                     setTimeout(() => this.copied = false, 1500);
                                 } catch (e) {
-                                    console.warn('Could not copy to clipboard');
+                                    console.warn(@json(__('word.could_not_copy_to_clipboard')));
                                 }
                             }
                         }"

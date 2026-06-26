@@ -1,19 +1,33 @@
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ckb']) ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ckb','ku']) ? 'rtl' : 'ltr' }}">
 <!--begin::Head-->
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Donation</title>
+    <title>{{ \App\Models\settings_table::get('site_name', 'Blood Bank') }}</title>
+
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#b91c1c">
+
+    {{-- Apple / iOS --}}
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/ios/180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/ios/152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/ios/167.png">
+
+    {{-- Favicon fallback --}}
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/android/launchericon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/android/launchericon-192x192.png">
+
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <!--begin::Primary Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="title" content="AdminLTE v4 | Dashboard" />
+    <meta name="title" content="Akrea Blood Bank" />
     <meta name="author" content="ColorlibHQ" />
     <meta name="description"
-        content="AdminLTE is a Free Bootstrap 5 Admin Dashboard, 30 example pages using Vanilla JS." />
-    <meta name="keywords"
-        content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard" />
-    <!--end::Primary Meta Tags-->
+        content="Akre Blood Dobation Emengercy System." />
+     <!--end::Primary Meta Tags-->
 
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
@@ -29,10 +43,10 @@
         integrity="sha256-9kPW/n5nn53j4WMRYAxe9c1rCY96Oogo/MKSVdKzPmI=" crossorigin="anonymous" />
     <!--end::Third Party Plugin(Bootstrap Icons)-->
     <!--begin::Required Plugin(AdminLTE)-->
-    @if (app()->getLocale() === 'ar' || app()->getLocale() === 'ckb')
-        <link rel="stylesheet" href="../../dist/css/adminlte.rtl.css" />
-    @else
+    @if (app()->getLocale() === 'en')
         <link rel="stylesheet" href="../../dist/css/adminlte.css" />
+    @else
+        <link rel="stylesheet" href="../../dist/css/adminlte.rtl.css" />
     @endif
     <!--end::Required Plugin(AdminLTE)-->
     <!-- apexcharts -->
@@ -119,23 +133,29 @@
                             style="--bs-dropdown-min-width: 8rem;">
                             <li>
                                 <a href="/set/lang/ckb" class="nav-link">
-                                    <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}" alt="Kurdistan Flag"
+                                    <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}" alt="{{ __('word.kurdistan_flag') }}"
                                         style="width:20px; height:auto; margin-right:5px;">
                                     @lang('word.kurdish')
                                 </a>
                             </li>
-
+                            <li>
+                                <a href="/set/lang/ku" class="nav-link">
+                                    <img src="{{ asset('dist/Flag_of_Kurdistan.png') }}" alt="{{ __('word.kurdistan_flag') }}"
+                                        style="width:20px; height:auto; margin-right:5px;">
+                                    @lang('word.kurdish_su')
+                                </a>
+                            </li>
                             <li>
 
                                 <a href="/set/lang/ar" class="nav-link">
-                                    <img src="{{ asset('dist/Flag_of_Saudi_Arabia.png') }}" alt="SA Flag"
+                                    <img src="{{ asset('dist/Flag_of_Saudi_Arabia.png') }}" alt="{{ __('word.sa_flag') }}"
                                         style="width:20px; height:auto; margin-right:5px;">
                                     @lang('word.arabic')</a>
                             </li>
                             <li>
 
                                 <a href="/set/lang/en" class="nav-link">
-                                    <img src="{{ asset('dist/Flag_of_the_United_States.svg') }}" alt="USA Flag"
+                                    <img src="{{ asset('dist/Flag_of_the_United_States.svg') }}" alt="{{ __('word.usa_flag') }}"
                                         style="width:25px; height:auto; margin-right:5px;">
                                     @lang('word.english')</a>
                             </li>
@@ -157,18 +177,18 @@
                                 <!--begin::Message-->
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
-                                        <img src="../../dist/assets/img/user1-128x128.jpg" alt="User Avatar"
+                                        <img src="../../dist/assets/img/user1-128x128.jpg" alt="{{ __('word.user_avatar') }}"
                                             class="img-size-50 rounded-circle me-3" />
                                     </div>
                                     <div class="flex-grow-1">
                                         <h3 class="dropdown-item-title">
-                                            Brad Diesel
+                                            @lang('word.brad_diesel')
                                             <span class="float-end fs-7 text-danger"><i
                                                     class="bi bi-star-fill"></i></span>
                                         </h3>
-                                        <p class="fs-7">Call me whenever you can...</p>
+                                        <p class="fs-7">@lang('word.call_me_whenever_you_can')</p>
                                         <p class="fs-7 text-secondary">
-                                            <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                            <i class="bi bi-clock-fill me-1"></i> @lang('word.text_4_hours_ago')
                                         </p>
                                     </div>
                                 </div>
@@ -179,19 +199,19 @@
                                 <!--begin::Message-->
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
-                                        <img src="../../dist/assets/img/user8-128x128.jpg" alt="User Avatar"
+                                        <img src="../../dist/assets/img/user8-128x128.jpg" alt="{{ __('word.user_avatar') }}"
                                             class="img-size-50 rounded-circle me-3" />
                                     </div>
                                     <div class="flex-grow-1">
                                         <h3 class="dropdown-item-title">
-                                            John Pierce
+                                            @lang('word.john_pierce')
                                             <span class="float-end fs-7 text-secondary">
                                                 <i class="bi bi-star-fill"></i>
                                             </span>
                                         </h3>
-                                        <p class="fs-7">I got your message bro</p>
+                                        <p class="fs-7">@lang('word.i_got_your_message_bro')</p>
                                         <p class="fs-7 text-secondary">
-                                            <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                            <i class="bi bi-clock-fill me-1"></i> @lang('word.text_4_hours_ago')
                                         </p>
                                     </div>
                                 </div>
@@ -202,26 +222,26 @@
                                 <!--begin::Message-->
                                 <div class="d-flex">
                                     <div class="flex-shrink-0">
-                                        <img src="../../dist/assets/img/user3-128x128.jpg" alt="User Avatar"
+                                        <img src="../../dist/assets/img/user3-128x128.jpg" alt="{{ __('word.user_avatar') }}"
                                             class="img-size-50 rounded-circle me-3" />
                                     </div>
                                     <div class="flex-grow-1">
                                         <h3 class="dropdown-item-title">
-                                            Nora Silvester
+                                            @lang('word.nora_silvester')
                                             <span class="float-end fs-7 text-warning">
                                                 <i class="bi bi-star-fill"></i>
                                             </span>
                                         </h3>
-                                        <p class="fs-7">The subject goes here</p>
+                                        <p class="fs-7">@lang('word.the_subject_goes_here')</p>
                                         <p class="fs-7 text-secondary">
-                                            <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
+                                            <i class="bi bi-clock-fill me-1"></i> @lang('word.text_4_hours_ago')
                                         </p>
                                     </div>
                                 </div>
                                 <!--end::Message-->
                             </a>
                             <div class="dropdown-divider"></div>
-                            <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
+                            <a href="#" class="dropdown-item dropdown-footer">@lang('word.see_all_messages')</a>
                         </div>
                     </li> --}}
                     <!--end::Messages Dropdown Menu-->
@@ -251,14 +271,15 @@
         <!--end::Header-->
         <!--begin::Sidebar-->
 
-        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="body">
             <!--begin::Sidebar Brand-->
             <div class="sidebar-brand">
                 <!--begin::Brand Link-->
                 <a href="{{ route('adminhome') }}" class="brand-link">
                     <!--begin::Brand Image-->
-                    <img src="{{ asset('dist/assets/img/logo1.png') }}" alt="Bloody Logo"
+                    <img src="{{ asset('dist/assets/img/logo.jpg') }}" alt="{{ __('word.bloody_logo') }}"
                         class="brand-image opacity-75 rounded-circle shadow" />
+                        
                     <!--end::Brand Image-->
                     <!--begin::Brand Text-->
                     <span class="brand-text fw-light">Bloody</span>
@@ -314,6 +335,12 @@
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('adminhandoverblood') }}" class="nav-link">
+                                        <i class="nav-icon bi bi-circle"></i>
+                                        <p>@lang('word.blood_handover')</p>
+                                    </a>
+                                </li>
                                 <li class="nav-item">
                                     <a href="{{ route('adminaddrecipients') }}" class="nav-link">
                                         <i class="nav-icon bi bi-circle"></i>
@@ -375,7 +402,7 @@
                                     <a href="{{ route('adminadduser') }}" class="nav-link">
                                         <i class="nav-icon bi bi-person-add"></i>
 
-                                        <p>add new user</p>
+                                        <p>@lang('word.add_new_user')</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -405,7 +432,7 @@
                             <a href="#" class="nav-link">
                                 <i class="nav-icon bi bi-person-gear"></i>
                                 <p>
-                                    Admins Records
+                                    @lang('word.admins_records')
                                     <i class="nav-arrow bi bi-chevron-right"></i>
                                 </p>
                             </a>
@@ -414,14 +441,14 @@
                                     <a href="{{ route('adminaddnewadmin') }}" class="nav-link">
                                         <i class="nav-icon bi bi-person-fill-add"></i>
 
-                                        <p>Add new admin</p>
+                                        <p>@lang('word.add_new_admin')</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{ route('adminadminsrecords') }}" class="nav-link">
                                         <i class="nav-icon bi bi-person-check"></i>
 
-                                        <p>All Admins</p>
+                                        <p>@lang('word.all_admins')</p>
                                     </a>
                                 </li>
 
@@ -433,7 +460,7 @@
                             <a href="#" class="nav-link">
                                 <i class="nav-icon bi bi-postcard-heart-fill"></i>
                                 <p>
-                                    Posts
+                                    @lang('word.posts')
                                     <i class="nav-arrow bi bi-chevron-right"></i>
                                 </p>
                             </a>
@@ -441,13 +468,13 @@
                                 <li class="nav-item">
                                     <a href="{{ route('adminposts') }}" class="nav-link">
                                         <i class="nav-icon bi bi-file-earmark-fill"></i>
-                                        <p>add a post</p>
+                                        <p>@lang('word.add_a_post')</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{ route('adminallpost') }}" class="nav-link">
                                         <i class="nav-icon bi bi-file-earmark-fill"></i>
-                                        <p>All posts</p>
+                                        <p>@lang('word.all_posts')</p>
                                     </a>
                                 </li>
 
@@ -455,375 +482,64 @@
 
                             </ul>
                         </li>
-                      
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon bi bi-hospital"></i>
+                                <p>
+                                    @lang('word.hospitals')
+                                    <i class="nav-arrow bi bi-chevron-right"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('adminhospitals') }}" class="nav-link">
+                                        <i class="nav-icon bi bi-plus-circle"></i>
+                                        <p>@lang('word.add_a_hospital')</p>
+                                    </a>
+                                </li>
+                                  <li class="nav-item">
+                                    <a href="{{ route('adminallhospitals') }}" class="nav-link">
+                                        <i class="nav-icon bi bi-h-circle"></i>
+                                        <p>@lang('word.all_hospitals')</p>
+                                    </a>
+                                </li>
+                                
+
+
+
+                            </ul>
+                        </li>
                         <li class="nav-item">
                             <a href="{{ route('adminreports') }}" class="nav-link">
                                 <i class="nav-icon bi bi-file-earmark-fill"></i>
-                                <p>reports</p>
+                                <p>@lang('word.reports')</p>
                             </a>
                         </li>
-
-                        {{-- <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-clipboard-fill"></i>
-                                <p>
-                                    Layout Options
-                                    <span class="nav-badge badge text-bg-secondary me-3">6</span>
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./layout/unfixed-sidebar.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Default Sidebar</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/fixed-sidebar.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Fixed Sidebar</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/fixed-header.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Fixed Header</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/fixed-footer.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Fixed Footer</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/fixed-complete.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Fixed Complete</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/layout-custom-area.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Layout <small>+ Custom Area </small></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/sidebar-mini.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Sidebar Mini</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/collapsed-sidebar.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Sidebar Mini <small>+ Collapsed</small></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/logo-switch.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Sidebar Mini <small>+ Logo Switch</small></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./layout/layout-rtl.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Layout RTL</p>
-                                    </a>
-                                </li>
-                            </ul>
+                        
+                        <li class="nav-item">
+                           <a href="{{ route('admincontactmasseges') }}" class="nav-link">
+    <i class="nav-icon bi bi-envelope-fill"></i>
+    <p>
+        @lang('word.contact_messages')
+        @php $unread = \App\Models\contact_messages_table::where('status','unread')->count(); @endphp
+        @if ($unread > 0)
+            <span class="badge bg-danger ms-1">{{ $unread }}</span>
+        @endif
+    </p>
+</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-tree-fill"></i>
-                                <p>
-                                    UI Elements
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./UI/general.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>General</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./UI/icons.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Icons</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./UI/timeline.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Timeline</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-pencil-square"></i>
-                                <p>
-                                    Forms
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./forms/general.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>General Elements</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-table"></i>
-                                <p>
-                                    Tables
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./tables/simple.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Simple Tables</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-header">EXAMPLES</li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-box-arrow-in-right"></i>
-                                <p>
-                                    Auth
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="nav-icon bi bi-box-arrow-in-right"></i>
-                                        <p>
-                                            Version 1
-                                            <i class="nav-arrow bi bi-chevron-right"></i>
-                                        </p>
-                                    </a>
-                                    <ul class="nav nav-treeview">
-                                        <li class="nav-item">
-                                            <a href="./examples/login.html" class="nav-link">
-                                                <i class="nav-icon bi bi-circle"></i>
-                                                <p>Login</p>
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a href="./examples/register.html" class="nav-link">
-                                                <i class="nav-icon bi bi-circle"></i>
-                                                <p>Register</p>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="nav-icon bi bi-box-arrow-in-right"></i>
-                                        <p>
-                                            Version 2
-                                            <i class="nav-arrow bi bi-chevron-right"></i>
-                                        </p>
-                                    </a>
-                                    <ul class="nav nav-treeview">
-                                        <li class="nav-item">
-                                            <a href="./examples/login-v2.html" class="nav-link">
-                                                <i class="nav-icon bi bi-circle"></i>
-                                                <p>Login</p>
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a href="./examples/register-v2.html" class="nav-link">
-                                                <i class="nav-icon bi bi-circle"></i>
-                                                <p>Register</p>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./examples/lockscreen.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Lockscreen</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-header">DOCUMENTATIONS</li>
-                       
-                        <li class="nav-item">
-                            <a href="./docs/layout.html" class="nav-link">
-                                <i class="nav-icon bi bi-grip-horizontal"></i>
-                                <p>Layout</p>
+                            <a href="{{ route('adminsettings') }}" class="nav-link">
+                                <i class="nav-icon bi bi-gear"></i>
+                                <p>@lang('word.settings')</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="./docs/color-mode.html" class="nav-link">
-                                <i class="nav-icon bi bi-star-half"></i>
-                                <p>Color Mode</p>
+                            <a href="" onclick="window.open('{{ route('adminsystemguide') }}', '_blank')" class="nav-link">
+                                <i class="nav-icon bi bi-journal-text"></i>
+                                <p>@lang('word.system_guide')</p>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-ui-checks-grid"></i>
-                                <p>
-                                    Components
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./docs/components/main-header.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Main Header</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="./docs/components/main-sidebar.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Main Sidebar</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-filetype-js"></i>
-                                <p>
-                                    Javascript
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="./docs/javascript/treeview.html" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Treeview</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="./docs/browser-support.html" class="nav-link">
-                                <i class="nav-icon bi bi-browser-edge"></i>
-                                <p>Browser Support</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="./docs/how-to-contribute.html" class="nav-link">
-                                <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
-                                <p>How To Contribute</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="./docs/faq.html" class="nav-link">
-                                <i class="nav-icon bi bi-question-circle-fill"></i>
-                                <p>FAQ</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="./docs/license.html" class="nav-link">
-                                <i class="nav-icon bi bi-patch-check-fill"></i>
-                                <p>License</p>
-                            </a>
-                        </li>
-                        <li class="nav-header">MULTI LEVEL EXAMPLE</li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle-fill"></i>
-                                <p>Level 1</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle-fill"></i>
-                                <p>
-                                    Level 1
-                                    <i class="nav-arrow bi bi-chevron-right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Level 2</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>
-                                            Level 2
-                                            <i class="nav-arrow bi bi-chevron-right"></i>
-                                        </p>
-                                    </a>
-                                    <ul class="nav nav-treeview">
-                                        <li class="nav-item">
-                                            <a href="#" class="nav-link">
-                                                <i class="nav-icon bi bi-record-circle-fill"></i>
-                                                <p>Level 3</p>
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a href="#" class="nav-link">
-                                                <i class="nav-icon bi bi-record-circle-fill"></i>
-                                                <p>Level 3</p>
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a href="#" class="nav-link">
-                                                <i class="nav-icon bi bi-record-circle-fill"></i>
-                                                <p>Level 3</p>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Level 2</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle-fill"></i>
-                                <p>Level 1</p>
-                            </a>
-                        </li>
-                        <li class="nav-header">LABELS</li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle text-danger"></i>
-                                <p class="text">Important</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle text-warning"></i>
-                                <p>Warning</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle text-info"></i>
-                                <p>Informational</p>
-                            </a>
-                        </li> --}}
                     </ul>
                     <!--end::Sidebar Menu-->
                 </nav>
@@ -1063,7 +779,7 @@
 
             // Keep audio reference
             const audio = new Audio(soundPath);
-            audio.play().catch(err => console.error("Audio failed:", err));
+            audio.play().catch(err => console.error(@json(__('word.audio_failed')), err));
 
             Swal.fire({
                 title: event.detail.title,

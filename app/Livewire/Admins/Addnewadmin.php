@@ -44,7 +44,7 @@ class Addnewadmin extends Component
                 $imagePath = $this->image->store('profile_images', 'public');
             } else {
                 // ✅ Default image path if none uploaded
-                $imagePath = 'profile_images/nSmr0mWjF7MO2DR96Nq3G0MvNjPxEgMxpNQFfMF1.jpg';
+                $imagePath = 'profile_images/duserimage.jpg';
             }
             Admin::create([
                 'name'        => $this->name,
@@ -59,8 +59,8 @@ class Addnewadmin extends Component
             $this->dispatch(
                     'alert',
                     type: 'Success',
-                    title: 'success !',
-                    text: 'User registered successfully!',
+                    title: __('word.success_2'),
+                    text: __('word.user_registered_successfully'),
                     icon: 'success',
                     postion: 'center',
                     timer: 3000
@@ -71,8 +71,8 @@ class Addnewadmin extends Component
             $this->dispatch(
                     'alert',
                     type: 'Error',
-                    title: 'error !',
-                    text: 'Registration failed: ' . $e->getMessage(),
+                    title: __('word.error_2'),
+                    text: __('word.registration_failed') . ' ' . $e->getMessage(),
                     icon: 'error',
                     postion: 'center',
                     timer: 3000

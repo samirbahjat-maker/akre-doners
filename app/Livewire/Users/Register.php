@@ -65,13 +65,15 @@ class Register extends Component
             $imagePath = null;
             if ($this->image) {
                 $imagePath = $this->image->store('profile_images', 'public');
+            }else{
+                $imagePath = 'profile_images/duserimage.jpg';
             }
             User::create([
                 'name'        => $this->name,
                 'phone_num'   => $this->phone,
                 'email'       => $this->email,
                 'blood_type'  => $this->blood_type,
-                'status'      => "active",
+                'status'      => "inactive",
                 'password' => Hash::make($this->password),
                 'birthday'    => $this->birthday,
                 'location'    => $this->city . ', ' . $this->district,
@@ -80,7 +82,7 @@ class Register extends Component
             ]);
 
             // ✅ Success message
-            session()->flash('success', 'User registered successfully!');
+            session()->flash('success', __('word.user_registered_successfully'));
             return redirect()->route('userlogin');
         } catch (\Exception $e) {
             // ✅ Error message

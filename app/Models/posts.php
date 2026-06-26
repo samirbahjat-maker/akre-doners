@@ -4,13 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class posts extends Model
+class Posts extends Model
 {
     protected $guarded = [];
 
     public function admin()
     {
-        return $this->belongsTo(admin::class, 'admin_id');
+        return $this->belongsTo(Admin::class, 'admin_id');
     }
     public function reactions()
     {

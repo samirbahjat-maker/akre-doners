@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+// app/Providers/AppServiceProvider.php
+
+use App\Notifications\Channels\FcmChannel;
+use Illuminate\Notifications\ChannelManager;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->app->make(ChannelManager::class)->extend('fcm', function () {
+            return new FcmChannel();
+        });
     }
 }

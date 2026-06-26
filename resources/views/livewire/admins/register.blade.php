@@ -7,7 +7,7 @@
     <div class="card card-primary card-outline mb-4">
         <!--begin::Header-->
         <div class="card-header">
-            <div class="card-title">Admin Registeration </div>
+            <div class="card-title">@lang('word.admin_registeration') </div>
         </div>
 
 
@@ -25,7 +25,7 @@
                             <div class="progress-bar progress-bar-striped progress-bar-animated bg-info"
                                 style="width: 100%"></div>
                         </div>
-                        <small class="text-muted">Loading image...</small>
+                        <small class="text-muted">@lang('word.loading_image')</small>
                     </div>
 
                     @if ($image)
@@ -50,11 +50,11 @@
 
 
                 <div class="mb-3">
-                    <label for="FullName" class="form-label">Full Name</label>
+                    <label for="FullName" class="form-label">@lang('word.full_name')</label>
                     <input type="text" class="form-control" wire:model.live="name" id="FullName"
                         aria-describedby="nameHelp" />
                     <div id="namwHelp" class="form-text">
-                        Please Write Your Name as National ID OR Passport
+                        @lang('word.name_instruction')
                     </div>
                     @error('name')
                         <span class="text-danger">{{ $message }}</span>
@@ -62,7 +62,7 @@
 
                 </div>
                 <div class="mb-3">
-                    <label for="phone" class="form-label">Phone Number</label>
+                    <label for="phone" class="form-label">@lang('word.phone') Number</label>
                     <input type="tel" wire:model="phone" class="form-control" id="phone_num" />
                     @error('phone')
                         <span class="text-danger">{{ $message }}</span>
@@ -71,22 +71,22 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="exampleInputEmail1" class="form-label">Email address</label>
+                    <label for="exampleInputEmail1" class="form-label">@lang('word.email_address')</label>
                     <input type="email" wire:model="email" class="form-control" id="exampleInputEmail1"
                         aria-describedby="emailHelp" />
                     <div id="emailHelp" class="form-text">
-                        We'll never share your email with anyone else.
+                        @lang('word.we_ll_never_share_your_email_with_anyone_else')
                     </div>
                     @error('email')
                         <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Admin for </label>
+                    <label class="form-label">@lang('word.admin_for') </label>
 
                     <select class="form-select" wire:model.live="admintype" name="">
                         @if (!$adminchosed)
-                            <option value="" selected>Chosee Role ...</option>
+                            <option value="" selected>@lang('word.chosee_role')</option>
                         @endif
 
                         @foreach ($admin_for as $ad)
@@ -95,7 +95,7 @@
 
                     </select>
                     <div class="form-text">
-                        Which City Are You In
+                        @lang('word.which_city')
                     </div>
                     @error('city')
                         <span class="text-danger">{{ $message }}</span>
@@ -103,7 +103,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="birthdayInput" class="form-label">Birthday</label>
+                    <label for="birthdayInput" class="form-label">@lang('word.birthday')</label>
                     <input type="date" wire:model="birthday" class="form-control" id="birthdayInput"
                         name="birthday" />
                 </div>
@@ -111,7 +111,7 @@
                     <span class="text-danger">{{ $message }}</span>
                 @enderror
                 <div class="mb-3 position-relative">
-                    <label class="form-label">Password</label>
+                    <label class="form-label">@lang('word.password')</label>
                     <div class="input-group">
                         <input type="password" wire:model.live="password" class="form-control" id="passwordInput" />
                         <button class="btn btn-outline-secondary" type="button" id="togglePassword">
@@ -124,20 +124,20 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Confirm Password</label>
+                    <label class="form-label">Confirm @lang('word.password')</label>
                     <input type="password" wire:model.live="password_confirmation" class="form-control"
                         id="passwordConfirmInput" />
                     @if ($password_confirmation && $password_confirmation === $password)
-                        <div class="text-success">Passwords match ✅</div>
+                        <div class="text-success">@lang('word.passwords_match') ✅</div>
                     @endif
                     @if ($password_confirmation && $password_confirmation !== $password)
-                        <div class="text-danger">Passwords do not match ❌</div>
+                        <div class="text-danger">@lang('word.passwords_not_match') ❌</div>
                     @endif
                 </div>
 
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" wire:model="agree" id="agree">
-                    <label class="form-check-label" for="agree">I agree to the terms</label>
+                    <label class="form-check-label" for="agree">@lang('word.agree_terms')</label>
 
                 </div>
                 @if (session('success'))
@@ -166,7 +166,7 @@
             <!--end::Body-->
             <!--begin::Footer-->
             <div class="card-footer">
-                <a href="{{ route('adminlogin') }}" type="" class=" btn-primary">Already Have An Acount!</a>
+                <a href="{{ route('adminlogin') }}" type="" class=" btn-primary">@lang('word.already_have_an_acount')</a>
 
             </div>
 

@@ -14,44 +14,61 @@ use Livewire\WithFileUploads;
 class Userprofile extends Component
 {
     use WithFileUploads;
-    public $user;
 
-    public $name, $editname, $editemail, $editphone, $editbloodtype;
-    public $password, $newPassword, $newPassword_confirmation, $currentPassword, $image;
-    public $canEdit = false, $bloodtypes = [];
-    public $isTopDonor = false;
-    public $userRank = null;
-    public $donation, $lastdonation, $donationtimes = [], $donationcount = 0, $nextdonation, $daysleft = 0;
-    public function mount()
+    public $user;
+    public $image;
+
+    // ── Edit fields ───────────────────────────────────────────────────────
+    public $editname;
+    public $editemail;
+    public $editphone;
+    public $editbloodtype;
+
+    // ── Password fields ───────────────────────────────────────────────────
+    public $currentPassword;
+    public $newPassword;
+    public $newPassword_confirmation;
+
+    // ── UI state ──────────────────────────────────────────────────────────
+    public string $activeTab = 'password';
+    public $isReady    = false;
+    public $bloodtypes = [];
+
+    // ── Donation / rank ───────────────────────────────────────────────────
+    public $isTopDonor    = false;
+    public $userRank      = null;
+    public $donation      = null;
+    public $lastdonation  = null;
+    public $donationcount = 0;
+    public $nextdonation  = null;
+    public $daysleft      = null;
+
+    // ─────────────────────────────────────────────────────────────────────
+    public function mount(): void
     {
         $this->user = Auth::user();
-        $this->editname = $this->user->name;
-        $this->editemail = $this->user->email;
-        $this->editphone = $this->user->phone_num;
-        $this->bloodtypes = User::getEnums('blood_type');
-        $this->donation = donation::where('user_id', $this->user->id)
-            ->latest()
-            ->first();
-        if ($this->donation && $this->donation->donation_date) {
-            $this->lastdonation = Carbon::parse($this->donation->donation_date)->format('F j,Y');
-        } else {
-            $this->lastdonation = 'No donation found';
-        }
 
-        // Top 10 donors check
-        $topDonors = donation::selectRaw('user_id, COUNT(*) as total')
-            ->groupBy('user_id')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->pluck('user_id')
-            ->toArray();
+        $this->editname      = $this->user->name;
+        $this->editemail     = $this->user->email;
+        $this->editphone     = $this->user->phone_num;
+        $this->editbloodtype = $this->user->blood_type;
+        $this->bloodtypes    = User::getEnums('blood_type');
+        $this->isReady       = (bool) $this->user->is_ready;
 
-        $allDonors = donation::selectRaw('user_id, COUNT(*) as total')
-            ->groupBy('user_id')
-            ->orderByDesc('total')
-            ->get();
+        // ── Latest donation ───────────────────────────────────────────────
+        $this->donation = donation::where('user_id', $this->user->id)->latest()->first();
 
-        // Top donors check — use blood_inventories to stay consistent with donationcount
+        $this->lastdonation = $this->donation?->donation_date
+            ? Carbon::parse($this->donation->donation_date)->translatedFormat('F j, Y')
+            : null;
+
+        // ── Donation count ────────────────────────────────────────────────
+        $this->donationcount = blood_inventories::query()
+            ->join('donations', 'blood_inventories.donation_id', '=', 'donations.id')
+            ->where('donations.user_id', $this->user->id)
+            ->count();
+
+        // ── Rank ──────────────────────────────────────────────────────────
         $allDonors = blood_inventories::query()
             ->join('donations', 'blood_inventories.donation_id', '=', 'donations.id')
             ->selectRaw('donations.user_id, COUNT(*) as total')
@@ -59,117 +76,139 @@ class Userprofile extends Component
             ->orderByDesc('total')
             ->get();
 
-        // Find this user's rank (1-based)
-        $rank = $allDonors->search(fn($d) => (int)$d->user_id === (int)$this->user->id);
-        $this->userRank = $rank !== false ? $rank + 1 : null;
+        $rank             = $allDonors->search(fn($d) => (int) $d->user_id === (int) $this->user->id);
+        $this->userRank   = $rank !== false ? $rank + 1 : null;
         $this->isTopDonor = $this->userRank !== null && $this->userRank <= 10;
-        $this->donationcount = blood_inventories::query()
-            ->join('donations', 'blood_inventories.donation_id', '=', 'donations.id')
-            ->where('donations.user_id', $this->user->id)
-            ->count();
-        if ($this->donation) {
-            $this->nextdonation = Carbon::parse($this->donation->donation_date)->addDays(90);
 
-            $diff = (int) Carbon::now()->diffInDays($this->nextdonation, false);
+        // ── Next donation eligibility ─────────────────────────────────────
+        if ($this->donation) {
+            $next = Carbon::parse($this->donation->donation_date)->addDays(90);
+            $diff = (int) Carbon::now()->diffInDays($next, false);
 
             if ($diff <= 0) {
-                // Already eligible — no countdown needed
                 $this->daysleft     = null;
                 $this->nextdonation = null;
             } else {
-                $this->daysleft = $diff;
+                $this->daysleft     = $diff;
+                $this->nextdonation = $next;
             }
-        } else {
-            $this->nextdonation = null;
-            $this->daysleft     = null;
         }
     }
 
-    public $activeTab = 'edit';
-    public function setTab($tab)
+    // ── Tabs ──────────────────────────────────────────────────────────────
+    public function setTab(string $tab): void
     {
         $this->activeTab = $tab;
     }
-    public function changeimage()
+
+    // ── Emergency ready toggle ────────────────────────────────────────────
+    public function setReady(bool $value): void
+    {
+        $this->isReady = $value;
+        $this->user->update(['is_ready' => $this->isReady]);
+        $this->user = $this->user->fresh();
+    }
+
+    // ── Change image ──────────────────────────────────────────────────────
+    public function changeImages(): void
+    {
+        $this->validate(['image' => 'required|image|max:2048']);
+
+        $path        = $this->image->store('profile_images', 'public');
+        $this->user->update(['img_path' => $path]);
+        $this->user  = $this->user->fresh();
+        $this->image = null;
+
+        $this->dispatch('close-modal', id: 'editImage');
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.image_cahnged_successfully'), icon: 'success', postion: 'center', timer: 3000);
+    }
+
+    // ── Update name ───────────────────────────────────────────────────────
+    public function updateName(): void
+    {
+        $this->validate(['editname' => 'required|string|max:255']);
+        $this->user->update(['name' => $this->editname]);
+        $this->user = $this->user->fresh();
+
+        $this->dispatch('close-modal', id: 'editName');
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.name_cahnged_successfully'), icon: 'success', postion: 'center', timer: 3000);
+    }
+
+    // ── Update email ──────────────────────────────────────────────────────
+    public function updateEmail(): void
+    {
+        $this->validate(['editemail' => 'required|email|unique:users,email,' . $this->user->id]);
+        $this->user->update(['email' => $this->editemail]);
+        $this->user = $this->user->fresh();
+
+        $this->dispatch('close-modal', id: 'editEmail');
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.email_cahnged_successfully'), icon: 'success', postion: 'center', timer: 3000);
+    }
+
+    // ── Update phone ──────────────────────────────────────────────────────
+    public function updatePhone(): void
+    {
+        $this->validate(['editphone' => 'required|string|max:20']);
+        $this->user->update(['phone_num' => $this->editphone]);
+        $this->user = $this->user->fresh();
+
+        $this->dispatch('close-modal', id: 'editPhone');
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.phone_cahnged_successfully'), icon: 'success', postion: 'center', timer: 3000);
+    }
+
+    // ── Update blood type ─────────────────────────────────────────────────
+    public function updateBloodtype(): void
+    {
+        $this->validate(['editbloodtype' => 'required|in:A+,A-,B+,B-,AB+,AB-,O+,O-']);
+        $this->user->update(['blood_type' => $this->editbloodtype]);
+        $this->user = $this->user->fresh();
+
+        $this->dispatch('close-modal', id: 'editBloodtype');
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.blood_type_changed_successfully'), icon: 'success', postion: 'center', timer: 3000);
+    }
+
+    // ── Change password ───────────────────────────────────────────────────
+    public function editPassword(): void
     {
         $this->validate([
-            'image' => 'image|max:2048', // optional: restrict size
+            'currentPassword' => 'required',
+            'newPassword'     => 'required|min:8|confirmed',
         ]);
 
-        if ($this->image) {
-            $filename = time() . '_' . preg_replace('/\s+/', '_', $this->image->getClientOriginalName());
-            $path = $this->image->storeAs('profile_images', $filename, 'public'); // uploads disk = public/uploads
-            $this->admin->update(['img_paths' =>  $filename]);
-            session()->flash('success', 'Profile image updated.');
-        }
-    }
-    public function verifyPassword()
-    {
-        $user = Auth::user();
+        // Always re-fetch from DB — never trust serialized $this->user for auth checks
+        $user = User::find(Auth::id());
 
-        if (!Hash::check($this->password, $user->password)) {
-            $this->addError('password', 'Incorrect password.');
+        if (!Hash::check($this->currentPassword, $user->password)) {
+            $this->addError('currentPassword', __('word.current_password_is_incorrect'));
+            $this->dispatch('alert', type: 'Error', title: __('word.currentpassword'), text: __('word.current_password_is_incorrect'), icon: 'error', postion: 'center', timer: 3000);
             return;
         }
 
-        $this->canEdit = true;
-        $this->password = '';
-        $this->dispatch('close-modal', id: 'verifyModal');
-    }
-    public function ediesave()
-    {
-        $this->validate([
-            'editname' => 'required|string|max:255',
-            'editemail' => 'required|email|unique:users,email,' . $this->user->id,
-            'editbloodtype' => 'required|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
-            'editphone' => 'required|string|max:20',
-
-        ]);
-
-        $this->user->update([
-            'name' => $this->editname,
-            'email' => $this->editemail,
-            'phone_num' => $this->editphone,
-            'blood_type' => $this->editbloodtype,
-
-        ]);
-
-        session()->flash('success', 'Profile updated successfully.');
-        $this->activeTab = 'edit';
-    }
-    public function editPassword()
-    {
-        $this->validate([
-
-            'newPassword' => 'required|min:8|confirmed',
-        ]);
-
-        if (!Hash::check($this->currentPassword, $this->user->password)) {
-            $this->addError('currentPassword', 'Current password is incorrect.');
-            return;
-        }
-
-        $this->user->update([
+        User::where('id', $user->id)->update([
             'password' => Hash::make($this->newPassword),
         ]);
 
-        session()->flash('success', 'Password updated successfully.');
+        $this->user = User::find($user->id);
+        $this->reset(['currentPassword', 'newPassword', 'newPassword_confirmation']);
 
-        $this->currentPassword = '';
-        $this->newPassword = '';
-        $this->newPassword_confirmation = '';
-        $this->activeTab = 'password';
+        $this->dispatch('alert', type: 'Success', title: __('word.accepted_2'), text: __('word.password_cahnged_successfully'), icon: 'success', postion: 'center', timer: 3000);
     }
+
+    // ── Delete account ────────────────────────────────────────────────────
     public function deleteAccount()
     {
         $user = Auth::user();
-        Auth::user()->logout();
+        Auth::logout();
         $user->delete();
-        return redirect('/goodbye');
+        session()->invalidate();
+        session()->regenerateToken();
+        return redirect('/');
     }
 
     public function render()
     {
-        return view('livewire.users.userprofile');
+        return view('livewire.users.userprofile', [
+            'user' => $this->user,
+        ]);
     }
 }

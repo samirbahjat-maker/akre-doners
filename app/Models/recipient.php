@@ -4,17 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class recipient extends Model
+class Recipient extends Model
 {
    
 
     public function admin()
     {
-        return $this->belongsTo(admin::class, 'accepted_by');
+        return $this->belongsTo(Admin::class, 'accepted_by');
     }
     public function hospitals()
     {
-        return $this->belongsTo(hospital::class, 'hospital');
+        return $this->belongsTo(Hospital::class, 'hospital');
     }
     protected $guarded = [];
     const Status = ['requested', 'accepted', 'fulfilled', 'denied'];

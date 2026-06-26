@@ -44,8 +44,8 @@ public function updatedRoles()
             $this->dispatch(
                 'alert',
                 type: 'Success',
-                title: 'Success!',
-                text: 'The role changed to ' . $this->editrole,
+                title: __('word.success_3'),
+                text: __('word.the_role_changed_to') . ' ' . $this->editrole,
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -58,8 +58,8 @@ public function updatedRoles()
             $this->dispatch(
                 'alert',
                 type: 'Error',
-                title: 'Error!',
-                text: 'The role not changed',
+                title: __('word.error_4'),
+                text: __('word.the_role_not_changed'),
                 icon: 'error',
                 postion: 'center',
                 timer: 3000
@@ -74,8 +74,8 @@ public function updatedRoles()
             $this->dispatch(
                 'alert',
                 type: 'Success',
-                title: 'Success!',
-                text: 'The admin is deleted ',
+                title: __('word.success_3'),
+                text: __('word.the_admin_is_deleted'),
                 icon: 'success',
                 postion: 'center',
                 timer: 3000
@@ -88,8 +88,8 @@ public function updatedRoles()
             $this->dispatch(
                 'alert',
                 type: 'Error',
-                title: 'Error!',
-                text: 'Can not delete :' . $this->deletable->name,
+                title: __('word.error_4'),
+                text: __('word.can_not_delete') . $this->deletable->name,
                 icon: 'error',
                 postion: 'center',
                 timer: 3000

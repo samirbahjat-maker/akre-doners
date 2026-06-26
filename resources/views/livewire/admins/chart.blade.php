@@ -2,31 +2,31 @@
     <div class="card mb-4">
                   <div class="card-header border-0">
                     <div class="d-flex justify-content-between">
-                      <h3 class="card-title">Online Store Visitors</h3>
+                      <h3 class="card-title">@lang('word.online_store_visitors')</h3>
                       <a
                         href="javascript:void(0);"
                         class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
-                        >View Report</a
+                        >@lang('word.view_report')</a
                       >
                     </div>
                   </div>
                   <div class="card-body">
                     <div class="d-flex">
                       <p class="d-flex flex-column">
-                        <span class="fw-bold fs-5">820</span> <span>Visitors Over Time</span>
+                        <span class="fw-bold fs-5">820</span> <span>@lang('word.visitors_over_time')</span>
                       </p>
                       <p class="ms-auto d-flex flex-column text-end">
                         <span class="text-success"> <i class="bi bi-arrow-up"></i> 12.5% </span>
-                        <span class="text-secondary">Since last week</span>
+                        <span class="text-secondary">@lang('word.since_last_week')</span>
                       </p>
                     </div>
                     <!-- /.d-flex -->
                     <div class="position-relative mb-4"><div id="visitors-chart"></div></div>
                     <div class="d-flex flex-row justify-content-end">
                       <span class="me-2">
-                        <i class="bi bi-square-fill text-primary"></i> This Week
+                        <i class="bi bi-square-fill text-primary"></i> @lang('word.this_week')
                       </span>
-                      <span> <i class="bi bi-square-fill text-secondary"></i> Last Week </span>
+                      <span> <i class="bi bi-square-fill text-secondary"></i> @lang('word.last_week') </span>
                     </div>
                   </div>
                 </div>
